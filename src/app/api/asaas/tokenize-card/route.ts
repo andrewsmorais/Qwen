@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { exigirHumano, limitarPorOrigem } from "@/lib/protecao-do-checkout";
 import { tokenizeCreditCard, findOrCreateCustomer } from "@/lib/asaas/client";
 import { origemDoCartao } from "@/lib/asaas/origem-cartao";
+import {
+  MAXIMO_DE_TEXTO,
+  corpoGrandeDemais,
+  lerCorpoJson,
+} from "@/lib/corpo-limitado";
 
 const texto = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
@@ -16,9 +21,30 @@ export async function POST(req: NextRequest) {
   try {
     const limitado = limitarPorOrigem(req, "tokenize-card");
     if (limitado) return limitado;
-    const body = objeto(await req.json().catch(() => null));
+    const lido = await lerCorpoJson(req);
+    if (!lido.ok) return corpoGrandeDemais();
+    const body = objeto(lido.valor);
     const semProva = await exigirHumano(req, body.turnstile_token);
     if (semProva) return semProva;
+    // Teto dos textos livres que vão para o cadastro do Asaas.
+    const M = MAXIMO_DE_TEXTO;
+    const c = objeto(body.customer);
+    const h = objeto(body.holder_info);
+    for (const [value, max] of [
+      [c.name, M.nome],
+      [h.name, M.nome],
+      [body.holder_name, M.nome],
+      [c.email, M.email],
+      [h.email, M.email],
+      [c.phone, M.telefone],
+      [h.addressNumber, M.numero],
+    ] as const) {
+      if (typeof value === "string" && value.length > max)
+        return NextResponse.json(
+          { error: "Confira os dados: algum campo ficou longo demais." },
+          { status: 400 },
+        );
+    }
     const customer = objeto(body.customer);
     const holder = objeto(body.holder_info);
     let customerId = texto(body.customer_id);

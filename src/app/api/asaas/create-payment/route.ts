@@ -13,6 +13,11 @@ import { origemDoCartao } from "@/lib/asaas/origem-cartao";
 import { podeRecontratar } from "@/lib/recontratar";
 import { exigirHumano, limitarPorOrigem } from "@/lib/protecao-do-checkout";
 import { primeiraCobranca, temDireitoAoTeste } from "@/lib/teste-gratis";
+import {
+  MAXIMO_DE_TEXTO,
+  corpoGrandeDemais,
+  lerCorpoJson,
+} from "@/lib/corpo-limitado";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -21,7 +26,10 @@ export async function POST(req: NextRequest) {
   try {
     const limitado = limitarPorOrigem(req, "create-payment");
     if (limitado) return limitado;
-    const body = await req.json().catch(() => null);
+    const lido = await lerCorpoJson(req);
+    if (!lido.ok) return corpoGrandeDemais();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- o corpo é conferido campo a campo abaixo
+    const body = lido.valor as any;
     if (!body || typeof body !== "object" || Array.isArray(body))
       return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
     const semProva = await exigirHumano(
@@ -51,6 +59,40 @@ export async function POST(req: NextRequest) {
           { status: 400 },
         );
     }
+    // Teto de cada texto livre: o nome vira `organizations.legal_name` e
+    // `display_name` no CRM (sem limite no banco) e o cadastro no Asaas.
+    const M = MAXIMO_DE_TEXTO;
+    for (const [value, max] of [
+      [body.customer_name, M.nome],
+      [body.customer?.name, M.nome],
+      [body.company_name, M.nome],
+      [body.customer_email, M.email],
+      [body.customer?.email, M.email],
+      [body.customer_cpf_cnpj, M.documento],
+      [body.customer?.cpfCnpj, M.documento],
+      [body.phone, M.telefone],
+      [body.customer?.phone, M.telefone],
+      [body.customer?.postalCode, M.cep],
+      [body.customer?.addressNumber, M.numero],
+      [body.plan_slug, M.numero],
+      [body.plan_type, M.numero],
+      [body.billing_cycle, M.numero],
+    ] as const) {
+      if (typeof value === "string" && value.length > max)
+        return NextResponse.json(
+          { error: "Confira os campos de cadastro: algum ficou longo demais." },
+          { status: 400 },
+        );
+    }
+    if (
+      body.password !== undefined &&
+      body.password !== null &&
+      (typeof body.password !== "string" || body.password.length > M.senha)
+    )
+      return NextResponse.json(
+        { error: `A senha pode ter no máximo ${M.senha} caracteres.` },
+        { status: 400 },
+      );
 
     // 1. Extração e normalização de parâmetros
     const planSlug = (body.plan_slug || body.plan_type || "")
