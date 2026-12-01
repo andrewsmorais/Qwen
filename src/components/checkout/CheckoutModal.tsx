@@ -459,6 +459,7 @@ export function CheckoutModal({
                     <input
                       type="text"
                       required
+                      maxLength={150}
                       value={customerForm.name}
                       onChange={(e) =>
                         setCustomerForm({
@@ -477,6 +478,7 @@ export function CheckoutModal({
                       <input
                         type="email"
                         required
+                        maxLength={254}
                         value={customerForm.email}
                         onChange={(e) =>
                           setCustomerForm({
@@ -494,6 +496,7 @@ export function CheckoutModal({
                       <input
                         type="text"
                         required
+                        maxLength={32}
                         value={customerForm.cpfCnpj}
                         onChange={(e) =>
                           setCustomerForm({
@@ -512,6 +515,7 @@ export function CheckoutModal({
                         type="text"
                         placeholder="(12) 99999-9999"
                         required
+                        maxLength={32}
                         value={customerForm.phone}
                         onChange={(e) =>
                           setCustomerForm({
@@ -532,6 +536,7 @@ export function CheckoutModal({
                         <input
                           type="text"
                           required
+                          maxLength={16}
                           value={customerForm.postalCode}
                           onChange={(e) =>
                             setCustomerForm({
@@ -549,6 +554,7 @@ export function CheckoutModal({
                         <input
                           type="text"
                           required
+                          maxLength={20}
                           value={customerForm.addressNumber}
                           onChange={(e) =>
                             setCustomerForm({
@@ -571,6 +577,7 @@ export function CheckoutModal({
                         required
                         autoComplete="current-password"
                         placeholder="A mesma com que você entra no CRM"
+                        maxLength={128}
                         value={customerForm.password}
                         onChange={(e) =>
                           setCustomerForm({
@@ -592,6 +599,7 @@ export function CheckoutModal({
                           type="password"
                           required
                           placeholder="Mínimo 8 caracteres"
+                          maxLength={128}
                           value={customerForm.password}
                           onChange={(e) =>
                             setCustomerForm({
@@ -610,6 +618,7 @@ export function CheckoutModal({
                           type="password"
                           required
                           placeholder="Repita a senha"
+                          maxLength={128}
                           value={customerForm.confirmPassword}
                           onChange={(e) =>
                             setCustomerForm({
@@ -707,6 +716,7 @@ export function CheckoutModal({
                       </label>
                       <input
                         type="text"
+                        maxLength={150}
                         value={cardForm.name}
                         onChange={(e) =>
                           setCardForm({ ...cardForm, name: e.target.value })
