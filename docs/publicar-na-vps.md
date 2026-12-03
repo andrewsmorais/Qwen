@@ -8,6 +8,11 @@
 
 1. Atualize o **CRM primeiro**. A página escreve no banco do CRM, e uma página
    mais nova que o banco pode pedir coisa que o banco ainda não tem.
+   Desde 03/12 a página precisa do CRM **2.1.0 ou mais novo**: ele traz a tabela
+   `cartoes_que_usaram_teste` (um cartão, um teste) e a tela "Confirme seu
+   e-mail" que destrava as contas novas do checkout. E o **envio de e-mails do
+   CRM precisa estar ligado** (Resend ou SMTP): sem ele, quem compra fica preso
+   na tela de confirmação.
 2. Depois atualize a página: `git pull`, a instalação e o build do jeito que a
    pasta já usa (o repositório tem `package-lock.json` e `pnpm-lock.yaml`; confira
    qual dos dois a VPS usou antes de escolher), e por fim `pm2 restart chatai-landing`.
