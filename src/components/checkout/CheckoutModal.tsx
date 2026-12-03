@@ -382,8 +382,14 @@ export function CheckoutModal({
                 ? "Seu plano foi registrado. Entre no CRM com o e-mail e a senha da sua conta para configurar seu agente."
                 : method === "PIX" || method === "BOLETO"
                   ? "O teste grátis é só no cartão de crédito, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."
-                  : "Este CPF/CNPJ já usou o teste grátis, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."}
+                  : "Este cartão ou este CPF/CNPJ já usou o teste grátis, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."}
             </p>
+            {!organizationId && (
+              <p className="text-slate-600 mb-8 -mt-4">
+                No primeiro acesso, vamos enviar um link para o seu e-mail.
+                Abra-o para confirmar que o e-mail é seu e liberar a entrada.
+              </p>
+            )}
             <div className="flex items-center justify-center gap-2 text-indigo-600 font-medium">
               <Loader2 className="w-5 h-5 animate-spin" />
               Redirecionando para o CRM...

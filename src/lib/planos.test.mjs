@@ -27,10 +27,12 @@ test("descontos: trimestral 10% e anual 20% sobre o mensal", () => {
     assert.equal(plano.price_yearly, Math.round(plano.price_monthly * 12 * 0.8), slug);
   }
 });
-test("só o Escala é sob consulta", () => {
+// Desde 19/11/2026 os três são contratados pelo checkout (o Escala também);
+// proposta acima do pacote o dono ativa à parte.
+test("nenhum plano é sob consulta: os três saem pelo checkout", () => {
   assert.equal(PLANOS.essencial.sob_consulta, false);
   assert.equal(PLANOS.impulso.sob_consulta, false);
-  assert.equal(PLANOS.escala.sob_consulta, true);
+  assert.equal(PLANOS.escala.sob_consulta, false);
 });
 test("não aceita plano ou ciclo inventados", () => {
   assert.throws(() => selecionarPlano("__proto__", "monthly"));

@@ -15,6 +15,7 @@ import { origemDoCartao } from "@/lib/asaas/origem-cartao";
 import { podeRecontratar } from "@/lib/recontratar";
 import { exigirHumano, limitarPorOrigem } from "@/lib/protecao-do-checkout";
 import { primeiraCobranca, temDireitoAoTeste } from "@/lib/teste-gratis";
+import { impressaoDoCartao, segredoDaImpressao } from "@/lib/impressao-do-cartao";
 import {
   MAXIMO_DE_TEXTO,
   corpoGrandeDemais,
@@ -396,7 +397,14 @@ export async function POST(req: NextRequest) {
         await supabase.auth.admin.createUser({
           email: customerEmail,
           password: password,
+          // Confirmada no provedor de login (para a página de vendas conseguir
+          // entrar e terminar uma compra interrompida), mas com a marca
+          // `email_a_confirmar`: o CRM fica fechado até a pessoa abrir o link
+          // que ele manda (decisão do dono em 03/12/2026; regra no CRM em
+          // `lib/auth/email-a-confirmar.ts`). Só o service_role grava
+          // `app_metadata`: a pessoa não tira a marca sozinha.
           email_confirm: true,
+          app_metadata: { email_a_confirmar: true },
           user_metadata: {
             name: customerName,
             full_name: customerName,
@@ -692,11 +700,49 @@ export async function POST(req: NextRequest) {
         },
         { status: 503 },
       );
-    const comTeste = temDireitoAoTeste({
+    const historico = {
       recontratacao: Boolean(recontratar),
       outrasComAssinatura: mesmasEmpresas?.length ?? 0,
       formaDePagamento: billingType,
-    });
+    };
+    // Um cartão, um teste: quando o documento ainda daria os 7 dias, o cartão
+    // decide. A impressão é RESERVADA antes de criar a assinatura (a chave
+    // primária decide a corrida entre duas compras com o mesmo cartão) e
+    // devolvida se a assinatura não chegar a ser criada.
+    let cartaoJaUsouTeste = false;
+    let impressaoReservada: string | null = null;
+    if (cartao && temDireitoAoTeste(historico)) {
+      const segredo = segredoDaImpressao();
+      if (!segredo)
+        return NextResponse.json(
+          {
+            error:
+              "Não foi possível conferir o teste grátis. Nenhuma assinatura foi criada no Asaas.",
+          },
+          { status: 503 },
+        );
+      const impressao = impressaoDoCartao(cartao.number, segredo);
+      const { error: impressaoError } = await supabase
+        .from("cartoes_que_usaram_teste")
+        .insert({ impressao, organization_id: targetOrgId });
+      if (!impressaoError) impressaoReservada = impressao;
+      else if (impressaoError.code === "23505") cartaoJaUsouTeste = true;
+      else if (
+        impressaoError.code === "42P01" ||
+        impressaoError.code === "PGRST205"
+      ) {
+        // O CRM ainda não tem a tabela (migration 0577): a página foi
+        // atualizada antes dele. A compra segue com a regra do documento.
+      } else
+        return NextResponse.json(
+          {
+            error:
+              "Não foi possível conferir o teste grátis. Nenhuma assinatura foi criada no Asaas.",
+          },
+          { status: 503 },
+        );
+    }
+    const comTeste = temDireitoAoTeste({ ...historico, cartaoJaUsouTeste });
     const nextDueDate = primeiraCobranca(comTeste, now);
 
     const subParams: Parameters<typeof createSubscription>[0] = {
@@ -714,7 +760,19 @@ export async function POST(req: NextRequest) {
       subParams.remoteIp = remoteIp!;
     }
 
-    const subscription = await createSubscription(subParams);
+    let subscription: Awaited<ReturnType<typeof createSubscription>>;
+    try {
+      subscription = await createSubscription(subParams);
+    } catch (erro) {
+      // A assinatura não nasceu: o cartão não gastou o teste.
+      if (impressaoReservada)
+        await supabase
+          .from("cartoes_que_usaram_teste")
+          .delete()
+          .eq("impressao", impressaoReservada)
+          .eq("organization_id", targetOrgId);
+      throw erro;
+    }
 
     // 6. Registro no Supabase (Status conforme Ajuste 2: trialing ou pending, NUNCA active)
     // O teste de sete dias é só do cartão. A primeira cobrança só vence depois

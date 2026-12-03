@@ -25,6 +25,9 @@ const m = vi.hoisted(() => ({
   pix: vi.fn(),
   /** Outras organizações com o mesmo documento que já contrataram. */
   outrasEmpresas: [] as { id: string }[],
+  /** Impressões de cartão que já receberam o teste (`cartoes_que_usaram_teste`). */
+  cartoes: new Set<string>(),
+  cartoesErro: null as string | null,
 }));
 vi.mock("@/lib/asaas/client", () => ({
   createSubscription: m.criar,
@@ -44,7 +47,8 @@ vi.mock("@/lib/supabase", () => ({
       return { data: null, error: null };
     },
     from: (table: string) => {
-      let operation: "read" | "insert" | "update" | "upsert" = "read";
+      let operation: "read" | "insert" | "update" | "upsert" | "delete" =
+        "read";
       let value: Record<string, unknown> = {};
       const filters: [string, unknown][] = [];
       let result: { data: unknown; error: { code: string } | null } | undefined;
@@ -56,6 +60,12 @@ vi.mock("@/lib/supabase", () => ({
         };
         if (operation === "insert") {
           m.inserts.push({ table, value: structuredClone(value) });
+          if (table === "cartoes_que_usaram_teste") {
+            if (m.cartoesErro) return finish(null, m.cartoesErro);
+            const impressao = String(value.impressao);
+            if (m.cartoes.has(impressao)) return finish(null, "23505");
+            m.cartoes.add(impressao);
+          }
           if (table === "asaas_customers") {
             if (m.customerSaveError) return finish(null, "indisponivel");
             m.customerRecord = structuredClone(value);
@@ -71,6 +81,12 @@ vi.mock("@/lib/supabase", () => ({
             };
           }
           return finish([{ id: value.id ?? "linha" }]);
+        }
+        if (operation === "delete") {
+          if (table === "cartoes_que_usaram_teste")
+            for (const [key, expected] of filters)
+              if (key === "impressao") m.cartoes.delete(String(expected));
+          return finish(null);
         }
         if (operation === "upsert") {
           if (table === "asaas_customers") return finish(null, "42P10");
@@ -137,6 +153,10 @@ vi.mock("@/lib/supabase", () => ({
           m.updates.push(structuredClone(input));
           return q;
         },
+        delete: () => {
+          operation = "delete";
+          return q;
+        },
         upsert: (input: Record<string, unknown>) => {
           operation = "upsert";
           value = input;
@@ -191,6 +211,8 @@ beforeEach(() => {
   m.zeroUpdatedRows = false;
   m.updateError = false;
   m.outrasEmpresas = [];
+  m.cartoes.clear();
+  m.cartoesErro = null;
   m.plan = {
     id: "plano",
     name: "Impulso",
@@ -204,6 +226,7 @@ beforeEach(() => {
   m.customer.mockResolvedValue({ id: "cus_teste" });
   m.payments.mockResolvedValue({ data: [] });
   vi.stubEnv("ASAAS_WEBHOOK_SECRET", secret);
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "chave-de-teste-sem-valor");
   // O cartão exige origem atestada; em desenvolvimento, contra o sandbox, o
   // localhost conta (lib/asaas/origem-cartao.ts).
   vi.stubEnv("NODE_ENV", "development");
@@ -387,6 +410,89 @@ describe("checkout sem nenhuma chamada financeira real", () => {
     expect(m.customer).not.toHaveBeenCalled();
     expect(m.criar).toHaveBeenCalledWith(
       expect.objectContaining({ customer: "cus_existente" }),
+    );
+  });
+});
+
+describe("um cartão, um teste grátis (03/12/2026)", () => {
+  const em7 = () =>
+    new Date(Date.now() + 7 * 86_400_000).toISOString().split("T")[0];
+  const hoje = () => new Date().toISOString().split("T")[0];
+
+  it("o primeiro uso do cartão ganha os 7 dias e guarda só a impressão", async () => {
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ nextDueDate: em7() }),
+    );
+    const gravado = m.inserts.find((i) => i.table === "cartoes_que_usaram_teste");
+    expect(gravado?.value).toMatchObject({ organization_id: ORG });
+    expect(String(gravado?.value.impressao)).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(gravado)).not.toContain("4111111111111111");
+  });
+
+  it("o mesmo cartão com OUTRO documento paga hoje, sem teste (status pending)", async () => {
+    expect((await checkout(request(cartao))).status).toBe(200);
+    m.criar.mockClear();
+    m.subscription = null;
+    m.reservedIds.clear();
+    m.customerRecord = null;
+    const outroDocumento = {
+      ...cartao,
+      customer: { ...cartao.customer, cpfCnpj: "98765432100" },
+    };
+    const res = await checkout(request(outroDocumento));
+    expect(res.status).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ nextDueDate: hoje() }),
+    );
+    expect(await res.json()).toMatchObject({ status: "pending" });
+  });
+
+  it("cartão diferente segue com teste (controle)", async () => {
+    m.cartoes.add("f".repeat(64));
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ nextDueDate: em7() }),
+    );
+  });
+
+  it("se a assinatura não nasce no Asaas, o cartão não gasta o teste", async () => {
+    m.criar.mockRejectedValueOnce(new Error("asaas fora"));
+    expect((await checkout(request(cartao))).status).toBe(500);
+    expect(m.cartoes.size).toBe(0);
+  });
+
+  it("documento que já usou: o cartão nem é gravado", async () => {
+    m.outrasEmpresas = [{ id: "outra-org" }];
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.inserts.some((i) => i.table === "cartoes_que_usaram_teste")).toBe(false);
+  });
+
+  it("CRM sem a tabela ainda (página atualizada antes): segue pela regra do documento", async () => {
+    m.cartoesErro = "PGRST205";
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ nextDueDate: em7() }),
+    );
+  });
+
+  it("banco fora ao conferir o cartão: nenhuma assinatura no Asaas", async () => {
+    m.cartoesErro = "indisponivel";
+    expect((await checkout(request(cartao))).status).toBe(503);
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+});
+
+describe("conta nova pelo checkout nasce com o e-mail a confirmar (03/12/2026)", () => {
+  it("createUser leva a marca email_a_confirmar em app_metadata", async () => {
+    m.createUser.mockResolvedValue({ data: { user: null }, error: { message: "parar aqui" } });
+    const { organization_id: _org, ...semOrg } = body;
+    void _org;
+    await checkout(
+      request({ ...semOrg, password: "senha-forte-123" }, {}),
+    );
+    expect(m.createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ app_metadata: { email_a_confirmar: true } }),
     );
   });
 });

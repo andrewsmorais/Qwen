@@ -54,7 +54,7 @@ export default function TermosPage() {
             <strong className="text-slate-900">2.3.</strong> Se o pagamento não for confirmado ao fim do teste, o acesso é suspenso. O USUÁRIO pode cancelar antes do fim do teste para não ser cobrado.
           </p>
           <p>
-            <strong className="text-slate-900">2.4.</strong> O teste grátis é concedido uma vez por pessoa ou empresa. A CONTRATADA pode recusá-lo ou encerrá-lo quando houver indício de uso abusivo, como cadastros repetidos para obter novos períodos gratuitos.
+            <strong className="text-slate-900">2.4.</strong> O teste grátis é concedido uma vez por pessoa, empresa ou cartão de crédito: se o CPF/CNPJ ou o cartão já tiver recebido o teste, a primeira mensalidade é cobrada na contratação. A CONTRATADA pode recusá-lo ou encerrá-lo quando houver indício de uso abusivo, como cadastros repetidos para obter novos períodos gratuitos.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">3. Estrutura de Preços, Planos e Faturamento</h2>

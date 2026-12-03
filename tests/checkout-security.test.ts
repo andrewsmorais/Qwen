@@ -234,6 +234,7 @@ beforeEach(() => {
   m.createSubscription.mockResolvedValue({ id: "sub_ficticia" });
   m.payments.mockResolvedValue({ data: [] });
   vi.stubEnv("ASAAS_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "chave-de-teste-sem-valor");
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("ASAAS_BASE_URL", "https://api-sandbox.asaas.com");
   vi.stubGlobal(
