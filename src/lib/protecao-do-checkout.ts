@@ -5,9 +5,10 @@ import { origemDoCartao } from "@/lib/asaas/origem-cartao";
 /**
  * Proteção do checkout público (auditoria de 04/11/2026, decisões de 11/11):
  *
- * 1. LIMITE POR ORIGEM. Sem conta, qualquer um chamava `tokenize-card` (teste de
- *    cartão roubado contra o Asaas, em nome desta conta) e `create-payment`
- *    (contas e organizações com teste grátis em volume). Janela deslizante em
+ * 1. LIMITE POR ORIGEM. Sem conta, qualquer um chamava `create-payment` (contas
+ *    e organizações com teste grátis em volume, e teste de cartão roubado contra
+ *    o Asaas: o cartão é salvo ali dentro desde que a rota anônima
+ *    `tokenize-card` saiu, em 03/12). Janela deslizante em
  *    memória — a página roda num contêiner só —, por IP do cabeçalho que o proxy
  *    GRAVA (`ORIGEM_CARTAO_CABECALHO`, o mesmo do cartão; nunca o que o cliente
  *    escreve). Sem esse cabeçalho configurado, todos dividem um balde global
@@ -21,7 +22,6 @@ import { origemDoCartao } from "@/lib/asaas/origem-cartao";
 
 type Janela = { limite: number; janelaMs: number };
 export const LIMITES = {
-  "tokenize-card": { limite: 10, janelaMs: 10 * 60 * 1000 },
   "create-payment": { limite: 5, janelaMs: 10 * 60 * 1000 },
 } satisfies Record<string, Janela>;
 const BALDE_GLOBAL = { limite: 120, janelaMs: 10 * 60 * 1000 };

@@ -21,13 +21,15 @@ const m = vi.hoisted(() => ({
   orgInsertCodes: [] as string[],
   deletes: [] as string[],
   customer: vi.fn(),
+  tokenize: vi.fn(),
   createSubscription: vi.fn(),
   payments: vi.fn(),
   pix: vi.fn(),
 }));
 
 vi.mock("@/lib/asaas/client", () => ({
-  findOrCreateCustomer: m.customer,
+  clienteDaOrganizacao: m.customer,
+  tokenizeCreditCard: m.tokenize,
   createSubscription: m.createSubscription,
   getSubscriptionPayments: m.payments,
   getPixQrCode: m.pix,
@@ -171,6 +173,7 @@ vi.mock("@/lib/supabase", () => ({
   }),
 }));
 
+import { CARTAO_FICTICIO } from "./cartao-ficticio";
 import { POST as checkout } from "../src/app/api/asaas/create-payment/route";
 import { POST as webhook } from "../src/app/api/asaas/webhook/route";
 
@@ -226,6 +229,7 @@ beforeEach(() => {
     data: { user: { id: NEW_USER } },
     error: null,
   });
+  m.tokenize.mockResolvedValue({ creditCardToken: "token-ficticio" });
   m.customer.mockResolvedValue({ id: "cus_ficticio" });
   m.createSubscription.mockResolvedValue({ id: "sub_ficticia" });
   m.payments.mockResolvedValue({ data: [] });
@@ -492,15 +496,19 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
     });
     expect(m.asaasCustomers).toEqual(before);
     expect(m.createSubscription).not.toHaveBeenCalled();
-    expect(m.subscription?.status).toBe("suspended");
+    // O cliente do Asaas vem ANTES da reserva (03/12): a falha não deixa
+    // "tentativa em andamento" travando a próxima por 10 minutos.
+    expect(m.subscription).toBeFalsy();
   });
-  it("falha ao gravar cliente mantém reserva e não cria assinatura no Asaas", async () => {
+  it("falha ao gravar cliente não reserva nem cria assinatura no Asaas", async () => {
     m.customerInsertError = "database_unavailable";
     const res = await checkout(request(base));
     expect(res.status).toBe(503);
     expect(m.asaasCustomers).toEqual([]);
     expect(m.createSubscription).not.toHaveBeenCalled();
-    expect(m.subscription?.status).toBe("suspended");
+    // O cliente do Asaas vem ANTES da reserva (03/12): a falha não deixa
+    // "tentativa em andamento" travando a próxima por 10 minutos.
+    expect(m.subscription).toBeFalsy();
   });
   it("reutiliza somente o vínculo já consultado pela organização autorizada", async () => {
     m.asaasCustomers = [
@@ -526,7 +534,7 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
       request({
         ...base,
         billing_type: "CREDIT_CARD",
-        credit_card_token: "token-ficticio",
+        card: CARTAO_FICTICIO,
       }),
     );
     expect(res.status).toBe(200);
@@ -562,7 +570,7 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
       request({
         ...base,
         billing_type: "CREDIT_CARD",
-        credit_card_token: "token-ficticio",
+        card: CARTAO_FICTICIO,
       }),
     );
     expect(res.status).toBe(503);

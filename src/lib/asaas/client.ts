@@ -30,10 +30,20 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 // ───── Customers ─────
 
-export async function findCustomerByCpfCnpj(cpfCnpj: string) {
-  const res = await fetch(`${ASAAS_BASE_URL}/v3/customers?cpfCnpj=${cpfCnpj}`, {
-    headers: getHeaders(),
-  });
+/**
+ * Cliente do Asaas pelo identificador do NOSSO sistema (o id da organização).
+ *
+ * Nunca procure pelo CPF/CNPJ: o mesmo documento pode estar em mais de uma
+ * organização, e o cliente do Asaas guarda o e-mail que recebe os avisos de
+ * cobrança. Reaproveitar pelo documento dava a uma organização o cadastro de
+ * outra — e, como `asaas_customers.asaas_customer_id` é único, a segunda
+ * organização nunca conseguia contratar.
+ */
+export async function findCustomerByExternalReference(externalReference: string) {
+  const res = await fetch(
+    `${ASAAS_BASE_URL}/v3/customers?externalReference=${encodeURIComponent(externalReference)}&limit=1`,
+    { headers: getHeaders() },
+  );
   const data = await handleResponse<{
     data: Array<{ id: string; name: string; email: string; cpfCnpj: string }>;
   }>(res);
@@ -65,20 +75,25 @@ export async function createCustomer(params: {
   }>(res);
 }
 
-export async function findOrCreateCustomer(params: {
+/**
+ * O cliente do Asaas DESTA organização: o que já tem o id dela como
+ * `externalReference`, ou um novo. Uma tentativa que criou o cliente e caiu
+ * antes de gravar `asaas_customers` reencontra o mesmo cliente aqui, em vez de
+ * criar outro a cada nova tentativa.
+ */
+export async function clienteDaOrganizacao(params: {
   name: string;
   email: string;
   cpfCnpj: string;
   phone?: string;
   postalCode?: string;
-  address?: string;
   addressNumber?: string;
-  complement?: string;
-  province?: string;
-  externalReference?: string;
+  externalReference: string;
 }) {
-  const existing = await findCustomerByCpfCnpj(params.cpfCnpj);
-  if (existing) return existing;
+  const existente = await findCustomerByExternalReference(
+    params.externalReference,
+  );
+  if (existente) return existente;
   return createCustomer(params);
 }
 

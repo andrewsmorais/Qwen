@@ -18,7 +18,7 @@ vi.mock("@/lib/supabase", () => ({
   },
 }));
 vi.mock("@/lib/asaas/client", () => ({
-  findOrCreateCustomer: vi.fn(async () => {
+  clienteDaOrganizacao: vi.fn(async () => {
     throw new Error("não deveria chegar ao Asaas");
   }),
   tokenizeCreditCard: vi.fn(),
@@ -28,7 +28,6 @@ vi.mock("@/lib/asaas/client", () => ({
 }));
 
 import { POST as criarPagamento } from "@/app/api/asaas/create-payment/route";
-import { POST as tokenizarCartao } from "@/app/api/asaas/tokenize-card/route";
 import { LIMITE_DO_CORPO, lerCorpoJson } from "@/lib/corpo-limitado";
 
 const MB = 1024 * 1024;
@@ -73,7 +72,6 @@ const pedido = (rota: string, body: BodyInit, headers: Record<string, string> = 
 describe("o checkout não guarda corpo sem teto", () => {
   for (const [rota, POST] of [
     ["create-payment", criarPagamento],
-    ["tokenize-card", tokenizarCartao],
   ] as const) {
     it(`${rota}: 20 MB sem Content-Length param no teto e recebem 413`, async () => {
       const { stream, lidos } = corpoContado(20 * MB);

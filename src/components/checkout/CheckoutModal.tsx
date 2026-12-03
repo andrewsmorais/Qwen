@@ -149,7 +149,7 @@ export function CheckoutModal({
         throw new Error(
           "Débito indisponível para assinaturas. Selecione outra forma de pagamento.",
         );
-      let creditCardToken = undefined;
+      let card: Record<string, unknown> | undefined = undefined;
 
       // Validações básicas de usuário
       const phoneDigits = customerForm.phone.replace(/\D/g, "");
@@ -188,7 +188,7 @@ export function CheckoutModal({
         }
       }
 
-      // Se for cartão, tokeniza antes
+      // Se for cartão, confere os campos antes de enviar
       if (method === "CREDIT_CARD") {
         if (
           !cardForm.number ||
@@ -209,36 +209,23 @@ export function CheckoutModal({
 
         const [month, year] = cardForm.expiry.split("/");
 
-        const tokenRes = await fetch("/api/asaas/tokenize-card", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            turnstile_token: await tokenHumano(),
-            customer: {
-              name: customerForm.name,
-              email: customerForm.email,
-              cpfCnpj: customerForm.cpfCnpj.replace(/\D/g, ""),
-              phone: phoneDigits,
-            },
-            holder_name: cardForm.name,
-            card_number: cardForm.number,
-            expiry_month: month,
-            expiry_year: year,
-            ccv: cardForm.cvv,
-            holder_info: {
-              name: customerForm.name,
-              email: customerForm.email,
-              cpfCnpj: customerForm.cpfCnpj.replace(/\D/g, ""),
-              postalCode: cepDigits,
-              addressNumber: customerForm.addressNumber,
-              phone: phoneDigits,
-            },
-          }),
-        });
-
-        const tokenData = await tokenRes.json();
-        if (!tokenData.success) throw new Error(tokenData.error);
-        creditCardToken = tokenData.creditCardToken;
+        // O servidor salva o cartão no cadastro de cobrança DA SUA EMPRESA,
+        // o mesmo que recebe a assinatura (o Asaas não aceita misturar).
+        card = {
+          holder_name: cardForm.name,
+          card_number: cardForm.number,
+          expiry_month: month,
+          expiry_year: year,
+          ccv: cardForm.cvv,
+          holder_info: {
+            name: customerForm.name,
+            email: customerForm.email,
+            cpfCnpj: customerForm.cpfCnpj.replace(/\D/g, ""),
+            postalCode: cepDigits,
+            addressNumber: customerForm.addressNumber,
+            phone: phoneDigits,
+          },
+        };
       }
 
       // Headers com autorização de sessão (caso usuário já esteja autenticado no Supabase)
@@ -307,7 +294,7 @@ export function CheckoutModal({
               ? undefined
               : customerForm.password || undefined,
             billing_type: method,
-            credit_card_token: creditCardToken,
+            card,
             installment_count: cardForm.installments,
           }),
         });

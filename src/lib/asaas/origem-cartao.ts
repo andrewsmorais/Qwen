@@ -9,11 +9,19 @@ import type { NextRequest } from "next/server";
  * aceito por padrão: o dono da instalação diz qual cabeçalho o proxy da frente
  * GRAVA (sobrescrevendo o que o cliente mandou) em `ORIGEM_CARTAO_CABECALHO`.
  *
- * Na VPS da Hostinger o proxy é o Traefik, que sobrescreve `X-Real-Ip` com o
- * endereço da conexão: `ORIGEM_CARTAO_CABECALHO=x-real-ip`. Isso só é seguro
- * se a aplicação NÃO for alcançável sem passar pelo proxy (porta publicada só
- * na rede interna do Docker). Não use `x-forwarded-for`: o Traefik acrescenta
- * ao valor que veio do cliente, e o primeiro item é o que o cliente escreveu.
+ * Na VPS do ChatAI Online o proxy da frente é o CADDY (não o Traefik). O Caddy
+ * NÃO grava `X-Real-IP` sozinho: sem configuração, o `X-Real-IP` que o
+ * visitante escreve chega intacto aqui, e quem forja o cabeçalho escapa do
+ * limite de tentativas. Por isso o bloco da página no Caddyfile leva
+ * `header_up X-Real-IP {remote_host}` (sobrescreve com o endereço da conexão),
+ * e só então o `.env` recebe `ORIGEM_CARTAO_CABECALHO=x-real-ip`. Passo a passo
+ * em `docs/publicar-na-vps.md`. (Com o Traefik, que sobrescreve `X-Real-Ip`
+ * sozinho, basta a variável.)
+ *
+ * Isso só é seguro se a página NÃO for alcançável sem passar pelo proxy: quem
+ * chega direto na porta 3001 escreve o cabeçalho que quiser. Não use
+ * `x-forwarded-for`: o Traefik acrescenta ao valor que veio do cliente, e o
+ * primeiro item é o que o cliente escreveu.
  *
  * Em desenvolvimento local com o Asaas Sandbox segue valendo o IP fictício.
  */

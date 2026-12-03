@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   criar: vi.fn(),
   createUser: vi.fn(),
   customer: vi.fn(),
+  tokenize: vi.fn(),
   payments: vi.fn(),
   pix: vi.fn(),
   /** Outras organizações com o mesmo documento que já contrataram. */
@@ -27,7 +28,8 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/asaas/client", () => ({
   createSubscription: m.criar,
-  findOrCreateCustomer: m.customer,
+  clienteDaOrganizacao: m.customer,
+  tokenizeCreditCard: m.tokenize,
   getSubscriptionPayments: m.payments,
   getPixQrCode: m.pix,
 }));
@@ -148,6 +150,7 @@ vi.mock("@/lib/supabase", () => ({
   }),
 }));
 
+import { CARTAO_FICTICIO } from "./cartao-ficticio";
 import { POST as checkout } from "../src/app/api/asaas/create-payment/route";
 import { POST as webhook } from "../src/app/api/asaas/webhook/route";
 
@@ -167,7 +170,7 @@ const body = {
 const cartao = {
   ...body,
   billing_type: "CREDIT_CARD",
-  credit_card_token: "token-ficticio",
+  card: CARTAO_FICTICIO,
 };
 const secret = "segredo-exclusivo-de-teste-sem-valor-real";
 
@@ -197,6 +200,7 @@ beforeEach(() => {
     price_yearly: 143904,
   };
   m.criar.mockResolvedValue({ id: "sub_teste" });
+  m.tokenize.mockResolvedValue({ creditCardToken: "token-ficticio" });
   m.customer.mockResolvedValue({ id: "cus_teste" });
   m.payments.mockResolvedValue({ data: [] });
   vi.stubEnv("ASAAS_WEBHOOK_SECRET", secret);
@@ -384,6 +388,78 @@ describe("checkout sem nenhuma chamada financeira real", () => {
     expect(m.criar).toHaveBeenCalledWith(
       expect.objectContaining({ customer: "cus_existente" }),
     );
+  });
+});
+
+describe("cliente do Asaas é da organização, e o cartão é salvo nele (03/12/2026)", () => {
+  it("cliente novo é achado ou criado pelo id da organização, nunca pelo CPF/CNPJ", async () => {
+    expect((await checkout(request(body))).status).toBe(200);
+    expect(m.customer).toHaveBeenCalledTimes(1);
+    expect(m.customer).toHaveBeenCalledWith(
+      expect.objectContaining({ externalReference: ORG, cpfCnpj: "12345678901" }),
+    );
+  });
+  it("o cartão é salvo no MESMO cliente que recebe a assinatura, e o token vai para ela", async () => {
+    m.customer.mockResolvedValue({ id: "cus_da_org" });
+    m.tokenize.mockResolvedValue({ creditCardToken: "token-da-org" });
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.tokenize).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customer: "cus_da_org",
+        remoteIp: "127.0.0.1",
+        creditCard: expect.objectContaining({ expiryYear: "2035" }),
+      }),
+    );
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customer: "cus_da_org",
+        creditCardToken: "token-da-org",
+      }),
+    );
+  });
+  it("token mandado pelo navegador é ignorado: só vale o que o servidor salvou", async () => {
+    expect(
+      (await checkout(request({ ...cartao, credit_card_token: "token-alheio" })))
+        .status,
+    ).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ creditCardToken: "token-ficticio" }),
+    );
+  });
+  it("cartão sem dados é recusado antes de conta, cliente ou cobrança", async () => {
+    const { card: _semCartao, ...semCartao } = cartao;
+    void _semCartao;
+    expect((await checkout(request(semCartao))).status).toBe(400);
+    expect(m.customer).not.toHaveBeenCalled();
+    expect(m.tokenize).not.toHaveBeenCalled();
+    expect(m.createUser).not.toHaveBeenCalled();
+  });
+  it.each([
+    { card_number: "12" },
+    { ccv: "1" },
+    { expiry_month: "13" },
+    { expiry_year: "20" },
+    { holder_info: {} },
+  ])("campo de cartão inválido %j não chega ao Asaas", async (troca) => {
+    const res = await checkout(
+      request({ ...cartao, card: { ...cartao.card, ...troca } }),
+    );
+    expect(res.status).toBe(400);
+    expect(m.customer).not.toHaveBeenCalled();
+    expect(m.tokenize).not.toHaveBeenCalled();
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+  it("cartão recusado: nada é reservado nem cobrado, e o erro do Asaas não vaza", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    m.tokenize.mockRejectedValueOnce(new Error("detalhe-financeiro-ficticio"));
+    const res = await checkout(request(cartao));
+    expect(res.status).toBe(402);
+    expect(await res.text()).not.toContain("detalhe-financeiro-ficticio");
+    expect(log).not.toHaveBeenCalled();
+    expect(m.criar).not.toHaveBeenCalled();
+    expect(m.reservedIds.size).toBe(0);
+    expect(m.subscription).toBeFalsy();
+    log.mockRestore();
   });
 });
 

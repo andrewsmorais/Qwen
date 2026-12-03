@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { LIMPA_TROCA } from "@/lib/troca-de-plano";
 import { createSupabaseAdmin } from "@/lib/supabase";
 import {
-  findOrCreateCustomer,
+  clienteDaOrganizacao,
   createSubscription,
   getSubscriptionPayments,
   getPixQrCode,
+  tokenizeCreditCard,
 } from "@/lib/asaas/client";
+import { lerCartao } from "@/lib/asaas/cartao";
 import crypto from "crypto";
 import { selecionarPlano } from "@/lib/planos";
 import { origemDoCartao } from "@/lib/asaas/origem-cartao";
@@ -105,15 +107,6 @@ export async function POST(req: NextRequest) {
         { error: "Forma de pagamento inválida." },
         { status: 400 },
       );
-    if (
-      billingType === "CREDIT_CARD" &&
-      (typeof body.credit_card_token !== "string" || !body.credit_card_token)
-    ) {
-      return NextResponse.json(
-        { error: "Confirme os dados do cartão antes de continuar." },
-        { status: 400 },
-      );
-    }
     let selecao;
     const remoteIp = billingType === "CREDIT_CARD" ? origemDoCartao(req) : null;
     if (billingType === "CREDIT_CARD" && !remoteIp)
@@ -188,6 +181,17 @@ export async function POST(req: NextRequest) {
         { error: "CPF ou CNPJ inválido" },
         { status: 400 },
       );
+    }
+
+    // O cartão é conferido INTEIRO aqui, antes de criar conta, organização ou
+    // cliente no Asaas. Ele só é salvo no Asaas mais abaixo, já no cliente
+    // desta organização (`lib/asaas/cartao.ts` explica por quê).
+    let cartao = null;
+    if (billingType === "CREDIT_CARD") {
+      const lido = lerCartao(body.card, customerEmail);
+      if (!lido.ok)
+        return NextResponse.json({ error: lido.erro }, { status: 400 });
+      cartao = lido.cartao;
     }
 
     const supabase = createSupabaseAdmin();
@@ -491,7 +495,93 @@ export async function POST(req: NextRequest) {
       targetOrgId = newOrgId;
     }
 
-    // 3. Autoridade de Preço e Plano (Server-side canonical pricing)
+    // 3. Cliente do Asaas DESTA organização, e o cartão salvo nele.
+    // Vem antes da reserva: um cartão recusado não pode deixar a organização
+    // com uma "tentativa em andamento" que trava a próxima por 10 minutos.
+    // `asaas_customers` é único por organização E por cliente do Asaas, então
+    // duas abas da mesma organização não gravam dois vínculos (a segunda leva
+    // 409). O cliente é achado pelo id da organização, NUNCA pelo CPF/CNPJ.
+    let asaasCustomerId = "";
+    const { data: existingAsaasCust, error: customerLookupError } =
+      await supabase
+        .from("asaas_customers")
+        .select("asaas_customer_id")
+        .eq("organization_id", targetOrgId)
+        .maybeSingle();
+
+    if (customerLookupError)
+      return NextResponse.json(
+        {
+          error:
+            "Não foi possível conferir o cadastro de cobrança. Nenhuma assinatura foi criada no Asaas.",
+        },
+        { status: 503 },
+      );
+
+    if (existingAsaasCust?.asaas_customer_id) {
+      asaasCustomerId = existingAsaasCust.asaas_customer_id;
+    } else {
+      const customer = await clienteDaOrganizacao({
+        name: customerName,
+        email: customerEmail,
+        cpfCnpj: cleanCpfCnpj,
+        phone: cleanPhone || undefined,
+        postalCode:
+          (customerObj.postalCode || "").replace(/\D/g, "") || undefined,
+        addressNumber: customerObj.addressNumber || undefined,
+        externalReference: targetOrgId!,
+      });
+      asaasCustomerId = customer.id;
+
+      const { error: customerSaveError } = await supabase
+        .from("asaas_customers")
+        .insert({
+          organization_id: targetOrgId,
+          asaas_customer_id: customer.id,
+          email: customer.email,
+          name: customer.name,
+        });
+      if (customerSaveError)
+        return NextResponse.json(
+          {
+            error:
+              customerSaveError.code === "23505"
+                ? "Este cadastro de cobrança já está vinculado. A assinatura não foi criada; entre em contato para conferir o vínculo antes de tentar novamente."
+                : "Não foi possível vincular o cadastro de cobrança. A assinatura não foi criada; entre em contato antes de tentar novamente.",
+          },
+          { status: customerSaveError.code === "23505" ? 409 : 503 },
+        );
+    }
+
+    let creditCardToken: string | null = null;
+    if (cartao) {
+      try {
+        const salvo = await tokenizeCreditCard({
+          customer: asaasCustomerId,
+          remoteIp: remoteIp!,
+          creditCard: {
+            holderName: cartao.holderName,
+            number: cartao.number,
+            expiryMonth: cartao.expiryMonth,
+            expiryYear: cartao.expiryYear,
+            ccv: cartao.ccv,
+          },
+          creditCardHolderInfo: cartao.titular,
+        });
+        creditCardToken = salvo.creditCardToken;
+      } catch {
+        // Não registrar: o erro do Asaas pode trazer dados do cartão.
+        return NextResponse.json(
+          {
+            error:
+              "Não foi possível validar o cartão. Confira os dados ou use outro cartão. Nenhuma cobrança foi criada.",
+          },
+          { status: 402 },
+        );
+      }
+    }
+
+    // 4. Autoridade de Preço e Plano (Server-side canonical pricing)
     const planId = dbPlan.id;
     const planName = selecao.plano.name;
     const { seats, asaasCycle, value } = selecao;
@@ -584,62 +674,6 @@ export async function POST(req: NextRequest) {
         { status: reservaError.code === "23505" ? 409 : 503 },
       );
 
-    // 4. Gestão Idempotente de Cliente Asaas
-    let asaasCustomerId = "";
-    const { data: existingAsaasCust, error: customerLookupError } =
-      await supabase
-        .from("asaas_customers")
-        .select("asaas_customer_id")
-        .eq("organization_id", targetOrgId)
-        .maybeSingle();
-
-    if (customerLookupError)
-      return NextResponse.json(
-        {
-          error:
-            "Não foi possível conferir o cadastro de cobrança. Nenhuma assinatura foi criada no Asaas.",
-        },
-        { status: 503 },
-      );
-
-    if (existingAsaasCust?.asaas_customer_id) {
-      asaasCustomerId = existingAsaasCust.asaas_customer_id;
-    } else {
-      const customer = await findOrCreateCustomer({
-        name: customerName,
-        email: customerEmail,
-        cpfCnpj: cleanCpfCnpj,
-        phone: cleanPhone || undefined,
-        postalCode:
-          (customerObj.postalCode || "").replace(/\D/g, "") || undefined,
-        addressNumber: customerObj.addressNumber || undefined,
-        externalReference: targetOrgId,
-      });
-      asaasCustomerId = customer.id;
-
-      // A reserva anterior serializa a contratação desta organização. O schema
-      // existente só garante unicidade do cliente Asaas, não de organization_id.
-      // Inserir preserva vínculos de outros tenants quando o CPF/CNPJ é repetido.
-      const { error: customerSaveError } = await supabase
-        .from("asaas_customers")
-        .insert({
-          organization_id: targetOrgId,
-          asaas_customer_id: customer.id,
-          email: customer.email,
-          name: customer.name,
-        });
-      if (customerSaveError)
-        return NextResponse.json(
-          {
-            error:
-              customerSaveError.code === "23505"
-                ? "Este cadastro de cobrança já está vinculado. A assinatura não foi criada; entre em contato para conferir o vínculo antes de tentar novamente."
-                : "Não foi possível vincular o cadastro de cobrança. A assinatura não foi criada; entre em contato antes de tentar novamente.",
-          },
-          { status: customerSaveError.code === "23505" ? 409 : 503 },
-        );
-    }
-
     // 5. Criação de Assinatura no Asaas. Teste de 7 dias: UM por empresa e SÓ
     // no cartão (`lib/teste-gratis.ts`). Pix, boleto, recontratação ou documento
     // que já contratou em outra organização pagam a primeira cobrança no ato.
@@ -675,8 +709,8 @@ export async function POST(req: NextRequest) {
       externalReference: targetOrgId,
     };
 
-    if (billingType === "CREDIT_CARD" && body.credit_card_token) {
-      subParams.creditCardToken = body.credit_card_token;
+    if (creditCardToken) {
+      subParams.creditCardToken = creditCardToken;
       subParams.remoteIp = remoteIp!;
     }
 
