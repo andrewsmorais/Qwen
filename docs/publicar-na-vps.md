@@ -67,6 +67,28 @@ curl -m 5 http://IP_DA_VPS:3001
 O certo é **dar erro ou tempo esgotado**. Se a página responder, a porta está
 aberta e é preciso fechá-la antes de ligar a variável do passo 2.
 
+**Como ela foi fechada na VPS (09/12/2026):** a página escuta só no endereço
+interno por onde o Caddy fala com ela, e não em todos os endereços. O pm2 roda
+assim, e esta é a forma de recriar o processo se um dia for preciso:
+
+```
+pm2 delete chatai-landing
+pm2 start npm --name chatai-landing --cwd /root/chatai-landing -- start -- -H 172.16.2.1 -p 3001
+pm2 save
+```
+
+Para conferir: `ss -ltnp | grep ':3001'` tem de mostrar `172.16.2.1:3001`, e
+nunca `*:3001`. Se a rede do Docker do CRM for recriada com outro endereço,
+troque o `172.16.2.1` aqui e no bloco do Caddyfile.
+
+## A instalação usa npm
+
+A VPS instala com `npm ci`. O `.npmrc` do repositório liga `legacy-peer-deps`,
+porque sem ele o npm trava ao resolver as dependências de par do vitest
+(`Cannot read properties of null (reading 'edgesOut')`). Quem mudar o
+`package.json` regenera o lock com `npm install --package-lock-only` e confere
+num diretório limpo que o `npm ci` passa antes de subir.
+
 ### Como conferir que funcionou
 
 Na VPS, depois do passo 1:
