@@ -23,6 +23,13 @@ export function segredoDaImpressao(
   return createHmac("sha256", base).update("chataionline:impressao-do-cartao:v1").digest("hex");
 }
 
+/**
+ * A impressão usa a forma CANÔNICA do número: só dígitos e sem zeros à
+ * esquerda. Sem isso, "0" + número do mesmo cartão gerava outra impressão e
+ * outro teste grátis (auditoria de 14/12/2026). Número real de cartão não
+ * começa com 0, então as impressões já gravadas não mudam.
+ */
 export function impressaoDoCartao(numero: string, segredo: string): string {
-  return createHmac("sha256", segredo).update(numero.replace(/\D/g, "")).digest("hex");
+  const canonico = numero.replace(/\D/g, "").replace(/^0+/, "");
+  return createHmac("sha256", segredo).update(canonico).digest("hex");
 }

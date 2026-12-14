@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { lerCartao } from "../src/lib/asaas/cartao";
+import { impressaoDoCartao } from "../src/lib/impressao-do-cartao";
 import { CARTAO_FICTICIO } from "./cartao-ficticio";
 
 const AGORA = new Date("2026-12-03T12:00:00Z");
@@ -34,6 +35,20 @@ describe("cartão conferido antes de chegar ao Asaas", () => {
     { holder_name: "x".repeat(151) },
   ])("campo inválido %j é recusado", (troca) => {
     expect(ler(troca).ok).toBe(false);
+  });
+  it.each(["04111111111111111", "004111111111111111", "0004111111111111111"])(
+    "número com zero à esquerda é recusado (%s) — auditoria de 14/12/2026",
+    (n) => {
+      expect(ler({ card_number: n }).ok).toBe(false);
+    },
+  );
+  it("zero à esquerda não muda a impressão do cartão", () => {
+    const segredo = "segredo-de-teste";
+    const base = impressaoDoCartao("4111111111111111", segredo);
+    for (const n of ["04111111111111111", "004111111111111111", "4111 1111-1111 1111"]) {
+      expect(impressaoDoCartao(n, segredo), n).toBe(base);
+    }
+    expect(impressaoDoCartao("4111111111111112", segredo)).not.toBe(base);
   });
   it("mês atual ainda vale", () => {
     expect(ler({ expiry_month: "12", expiry_year: "2026" }).ok).toBe(true);
