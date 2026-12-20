@@ -4,6 +4,7 @@ import { createSupabaseAdmin } from "@/lib/supabase";
 import {
   clienteDaOrganizacao,
   createSubscription,
+  deleteCustomer,
   getSubscriptionPayments,
   getPixQrCode,
   tokenizeCreditCard,
@@ -223,6 +224,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Conta e organização que ESTE pedido criou (caso 2). Se o cartão for
+    // recusado, saem junto, com o cliente do Asaas que nasceu para elas
+    // (auditoria run-7, 20/12/2026): antes a tentativa recusada deixava conta,
+    // empresa e cliente do Asaas com o e-mail de outra pessoa — o checkout
+    // servia para testar cartão alheio e ainda deixava o rastro em nome dela.
+    let desfazerContaNova: (() => Promise<void>) | null = null;
     let targetOrgId = body.organization_id
       ? String(body.organization_id).trim()
       : null;
@@ -501,6 +508,10 @@ export async function POST(req: NextRequest) {
       }
 
       targetOrgId = newOrgId;
+      desfazerContaNova = async () => {
+        await supabase.from("organizations").delete().eq("id", newOrgId);
+        await desfazerConta();
+      };
     }
 
     // 3. Cliente do Asaas DESTA organização, e o cartão salvo nele.
@@ -510,6 +521,7 @@ export async function POST(req: NextRequest) {
     // duas abas da mesma organização não gravam dois vínculos (a segunda leva
     // 409). O cliente é achado pelo id da organização, NUNCA pelo CPF/CNPJ.
     let asaasCustomerId = "";
+    let clienteDoAsaasNovo = false;
     const { data: existingAsaasCust, error: customerLookupError } =
       await supabase
         .from("asaas_customers")
@@ -540,6 +552,7 @@ export async function POST(req: NextRequest) {
         externalReference: targetOrgId!,
       });
       asaasCustomerId = customer.id;
+      clienteDoAsaasNovo = true;
 
       const { error: customerSaveError } = await supabase
         .from("asaas_customers")
@@ -579,6 +592,15 @@ export async function POST(req: NextRequest) {
         creditCardToken = salvo.creditCardToken;
       } catch {
         // Não registrar: o erro do Asaas pode trazer dados do cartão.
+        if (desfazerContaNova) {
+          await supabase
+            .from("asaas_customers")
+            .delete()
+            .eq("organization_id", targetOrgId);
+          if (clienteDoAsaasNovo)
+            await deleteCustomer(asaasCustomerId).catch(() => undefined);
+          await desfazerContaNova().catch(() => undefined);
+        }
         return NextResponse.json(
           {
             error:

@@ -233,6 +233,19 @@ export async function deleteSubscription(id: string) {
   return handleResponse<{ deleted: boolean; id: string }>(res);
 }
 
+/**
+ * Apaga um cliente do Asaas que acabou de nascer e não vai ser usado (cartão
+ * recusado numa conta nova; auditoria run-7, 20/12/2026). Só aceita id do Asaas.
+ */
+export async function deleteCustomer(id: string) {
+  if (!/^cus_[A-Za-z0-9_]+$/.test(id)) throw new Error("Cliente inválido.");
+  const res = await fetch(`${ASAAS_BASE_URL}/v3/customers/${id}`, {
+    method: "DELETE",
+    headers: getHeaders(),
+  });
+  return handleResponse<{ deleted: boolean; id: string }>(res);
+}
+
 /** Apaga uma cobrança avulsa ainda aberta (a diferença de uma troca que venceu). */
 export async function deletePayment(id: string) {
   if (!/^pay_[A-Za-z0-9_]+$/.test(id)) throw new Error("Cobrança inválida.");
