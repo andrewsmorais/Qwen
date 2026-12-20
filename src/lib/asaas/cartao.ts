@@ -65,7 +65,10 @@ export function lerCartao(
   const phone = texto(h.phone).replace(/\D/g, "");
   const email = texto(h.email) || emailDoCliente;
 
-  if (!holderName || !/^\d{13,19}$/.test(number) || !/^\d{3,4}$/.test(ccv))
+  // Número de cartão de pagamento nunca começa com 0 (ISO/IEC 7812: o dígito
+  // 0 não é emitido para cartão). Aceitar "0" + número fazia o MESMO cartão
+  // ter outra impressão e ganhar outro teste grátis (auditoria de 14/12/2026).
+  if (!holderName || !/^[1-9]\d{12,18}$/.test(number) || !/^\d{3,4}$/.test(ccv))
     return {
       ok: false,
       erro: "Confira o nome, o número e o código de segurança do cartão.",

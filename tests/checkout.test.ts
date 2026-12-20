@@ -19,6 +19,9 @@ const m = vi.hoisted(() => ({
   rpcs: [] as { fn: string; args: Record<string, unknown> }[],
   criar: vi.fn(),
   createUser: vi.fn(),
+  deleteUser: vi.fn(async () => ({ data: null, error: null })),
+  deleteCustomer: vi.fn(async () => ({ deleted: true })),
+  deletes: [] as { table: string; filters: [string, unknown][] }[],
   customer: vi.fn(),
   tokenize: vi.fn(),
   payments: vi.fn(),
@@ -33,6 +36,7 @@ vi.mock("@/lib/asaas/client", () => ({
   createSubscription: m.criar,
   clienteDaOrganizacao: m.customer,
   tokenizeCreditCard: m.tokenize,
+  deleteCustomer: m.deleteCustomer,
   getSubscriptionPayments: m.payments,
   getPixQrCode: m.pix,
 }));
@@ -40,7 +44,7 @@ vi.mock("@/lib/supabase", () => ({
   createSupabaseAdmin: () => ({
     auth: {
       getUser: async () => ({ data: { user: { id: "usuario" } }, error: null }),
-      admin: { createUser: m.createUser },
+      admin: { createUser: m.createUser, deleteUser: m.deleteUser },
     },
     rpc: async (fn: string, args: Record<string, unknown>) => {
       m.rpcs.push({ fn, args });
@@ -83,6 +87,7 @@ vi.mock("@/lib/supabase", () => ({
           return finish([{ id: value.id ?? "linha" }]);
         }
         if (operation === "delete") {
+          m.deletes.push({ table, filters: [...filters] });
           if (table === "cartoes_que_usaram_teste")
             for (const [key, expected] of filters)
               if (key === "impressao") m.cartoes.delete(String(expected));
@@ -200,6 +205,7 @@ beforeEach(() => {
   m.rpcs = [];
   m.updates = [];
   m.inserts = [];
+  m.deletes = [];
   m.reservedIds.clear();
   m.subscription = null;
   m.customerRecord = null;
@@ -566,6 +572,35 @@ describe("cliente do Asaas é da organização, e o cartão é salvo nele (03/12
     expect(m.reservedIds.size).toBe(0);
     expect(m.subscription).toBeFalsy();
     log.mockRestore();
+  });
+});
+
+describe("cartão recusado numa conta NOVA desfaz tudo (auditoria run-7, 20/12/2026)", () => {
+  const novo = () => {
+    const { organization_id: _org, ...semOrg } = cartao;
+    void _org;
+    return { ...semOrg, password: "senha-forte-123" };
+  };
+  it("conta, empresa e cliente do Asaas criados por este pedido saem junto", async () => {
+    m.createUser.mockResolvedValue({ data: { user: { id: "usuario-novo" } }, error: null });
+    m.customer.mockResolvedValue({ id: "cus_novo" });
+    m.tokenize.mockRejectedValueOnce(new Error("recusado"));
+    const res = await checkout(request(novo(), {}));
+    expect(res.status).toBe(402);
+    expect(m.deleteCustomer).toHaveBeenCalledWith("cus_novo");
+    expect(m.deleteUser).toHaveBeenCalledWith("usuario-novo");
+    const tabelas = m.deletes.map((d) => d.table);
+    expect(tabelas).toContain("asaas_customers");
+    expect(tabelas).toContain("organizations");
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+  it("controle: conta que JÁ existia (logada) não é apagada quando o cartão é recusado", async () => {
+    m.tokenize.mockRejectedValueOnce(new Error("recusado"));
+    const res = await checkout(request(cartao));
+    expect(res.status).toBe(402);
+    expect(m.deleteUser).not.toHaveBeenCalled();
+    expect(m.deleteCustomer).not.toHaveBeenCalled();
+    expect(m.deletes.map((d) => d.table)).not.toContain("organizations");
   });
 });
 
