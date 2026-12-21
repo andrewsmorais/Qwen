@@ -104,7 +104,14 @@ export function CheckoutModal({
     if (!isOpen || !paymentId?.startsWith("pay_") || !paymentSessionToken)
       return;
     const controller = new AbortController();
+    // A janela do Pix pergunta por 30 minutos, de 10 em 10 segundos, e para:
+    // quem paga depois disso entra no CRM pelo login (o webhook já liberou).
+    const comecou = Date.now();
     const interval = setInterval(async () => {
+      if (Date.now() - comecou > 30 * 60 * 1000) {
+        clearInterval(interval);
+        return;
+      }
       try {
         const res = await fetch(
           `/api/asaas/check-payment/${encodeURIComponent(paymentId)}`,
@@ -128,7 +135,7 @@ export function CheckoutModal({
       } catch {
         /* A falha de consulta não repete o checkout. */
       }
-    }, 5000);
+    }, 10000);
     return () => {
       clearInterval(interval);
       controller.abort();

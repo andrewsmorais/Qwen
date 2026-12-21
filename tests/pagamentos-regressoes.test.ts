@@ -75,6 +75,7 @@ vi.mock("@/lib/supabase", () => ({
   }),
 }));
 import { GET as checkPayment } from "../src/app/api/asaas/check-payment/[payment_id]/route";
+import { esquecerBatidas } from "../src/lib/protecao-do-checkout";
 
 const paymentRequest = (authorization = "Bearer sessao-ficticia") =>
   new NextRequest("http://127.0.0.1:3001/api/asaas/check-payment/pay_proprio", {
@@ -83,6 +84,7 @@ const paymentRequest = (authorization = "Bearer sessao-ficticia") =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  esquecerBatidas();
   m.user = { id: "usuario-ficticio" };
   m.memberships = [{ organization_id: "org-propria", role: "admin" }];
   m.subscription = {
@@ -198,5 +200,71 @@ describe("consulta de cobrança pendente autoriza pela assinatura da organizaç�
     const response = await call();
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain("detalhe-financeiro-ficticio");
+  });
+});
+
+/**
+ * Auditoria run-9 (21/12/2026): a cota do Asaas é da conta inteira (25 mil
+ * chamadas a cada 12 horas). Uma conta grátis com um laço nesta rota parava a
+ * cobrança de todos. O pagado responde pelo banco; o Asaas, só dentro do teto.
+ */
+describe("consulta de pagamento não esgota a cota do Asaas", () => {
+  const call = (req = paymentRequest(), id = "pay_proprio") =>
+    checkPayment(req, { params: Promise.resolve({ payment_id: id }) });
+
+  it("pagamento que o webhook já gravou responde pelo banco, sem chamar o Asaas", async () => {
+    m.subscription = {
+      ...m.subscription!,
+      asaas_payment_id: "pay_proprio",
+      status: "active",
+    };
+    const response = await call();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      payment_id: "pay_proprio",
+      asaas_status: "RECEIVED",
+      local_status: "active",
+    });
+    expect(m.payment).not.toHaveBeenCalled();
+  });
+
+  it("o id gravado na assinatura de OUTRA empresa não responde pelo banco", async () => {
+    m.subscription = {
+      ...m.subscription!,
+      organization_id: "org-alheia",
+      asaas_payment_id: "pay_proprio",
+      status: "active",
+    };
+    const response = await call();
+    expect(response.status).toBe(404);
+    expect(await response.text()).not.toContain("RECEIVED");
+  });
+
+  it("a mesma pessoa consulta o Asaas no máximo 12 vezes em 10 minutos", async () => {
+    const respostas: number[] = [];
+    for (let i = 0; i < 20; i++) respostas.push((await call()).status);
+    expect(m.payment).toHaveBeenCalledTimes(12);
+    expect(respostas.slice(0, 12).every((s) => s === 200)).toBe(true);
+    expect(respostas.slice(12).every((s) => s === 429)).toBe(true);
+  });
+
+  it("muitas contas juntas não passam do teto da página (100 em 10 minutos)", async () => {
+    for (let i = 0; i < 130; i++) {
+      m.user = { id: `usuario-${i}` };
+      await call();
+    }
+    expect(m.payment).toHaveBeenCalledTimes(100);
+  });
+
+  it("mesmo com o teto estourado, o pagamento já gravado responde pelo banco", async () => {
+    for (let i = 0; i < 12; i++) await call();
+    m.subscription = {
+      ...m.subscription!,
+      asaas_payment_id: "pay_proprio",
+      status: "active",
+    };
+    const response = await call();
+    expect(response.status).toBe(200);
+    expect(m.payment).toHaveBeenCalledTimes(12);
   });
 });

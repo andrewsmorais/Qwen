@@ -24,6 +24,19 @@ type Janela = { limite: number; janelaMs: number };
 export const LIMITES = {
   "create-payment": { limite: 5, janelaMs: 10 * 60 * 1000 },
 } satisfies Record<string, Janela>;
+/**
+ * Consulta de pagamento ao Asaas (`check-payment`): a conta do Asaas tem 25 mil
+ * chamadas a cada 12 horas, somando tudo. 100 por 10 minutos dá no máximo
+ * 7.200 em 12 horas para esta rota, menos de um terço da cota.
+ */
+export const LIMITE_ASAAS_POR_PESSOA: Janela = {
+  limite: 12,
+  janelaMs: 10 * 60 * 1000,
+};
+export const LIMITE_ASAAS_DA_PAGINA: Janela = {
+  limite: 100,
+  janelaMs: 10 * 60 * 1000,
+};
 const BALDE_GLOBAL = { limite: 120, janelaMs: 10 * 60 * 1000 };
 
 const batidas = new Map<string, number[]>();
