@@ -186,6 +186,10 @@ export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
    a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e cada carrinho abandonado, Pix ou boleto gerado e pedido pago entra sozinho no CRM, com o produto, o valor e o link do checkout. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart e Cakto, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
  },
  {
+   q: "O agente de IA pode cobrar o cliente? Com quais bancos?",
+   a: "Sim. Você conecta a sua própria conta do Asaas, do Mercado Pago ou da InfinitePay, o agente gera a cobrança na conversa e o dinheiro cai direto na sua conta. Para quem vende na Kiwify, Cakto, Hotmart ou Kirvano, ou cobra por link da Stone ou da Ton, você cadastra o link de cada produto e o agente envia o link certo. Na Kirvano, na Stone e na Ton, a confirmação do pagamento é feita por você."
+},
+{
    q: "Dá para saber qual campanha do Facebook, Google, TikTok, Pinterest ou Taboola trouxe a venda?",
    a: "Sim. Quem chega por um anúncio de clique para o WhatsApp, ou pelo link rastreável do ChatAI, fica com a campanha guardada no contato, e a tela Vendas por campanha mostra, para cada campanha, quantas pessoas chegaram, quantas avançaram no funil, quantas compraram e quanto faturou. A venda ganha também volta para o pixel da Meta, do Google Ads, do TikTok, do Pinterest e do Taboola como conversão, e o anúncio passa a otimizar para quem compra."
 },

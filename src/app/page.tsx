@@ -496,12 +496,31 @@ export default function Home() {
                     ],
                  },
                  {
-                    grupo: 'Plataformas de pagamento e afiliados',
-                    nota: 'Pelo webhook: é só colar o endereço no painel da plataforma',
+                    // Conferido no CRM em 24/12/2026 (lib/pagamentos e lib/webhooks).
+                    grupo: 'Cobrança pelo agente de IA',
+                    nota: 'O agente gera a cobrança na sua própria conta, e o dinheiro cai direto nela',
                     itens: [
-                       { name: 'Kiwify', domain: 'kiwify.com.br', faz: 'Vendas e carrinho' },
-                       { name: 'Hotmart', domain: 'hotmart.com', faz: 'Vendas e Pix' },
-                       { name: 'Cakto', domain: 'cakto.com.br', faz: 'Vendas e carrinho' },
+                       { name: 'Asaas', domain: 'asaas.com', faz: 'Pix e cartão' },
+                       { name: 'Mercado Pago', domain: 'mercadopago.com.br', faz: 'Cobrança pelo agente' },
+                       { name: 'InfinitePay', domain: 'infinitepay.io', faz: 'Cobrança pelo agente' },
+                    ],
+                 },
+                 {
+                    grupo: 'Plataformas de pagamento e afiliados',
+                    nota: 'O agente manda o link do seu produto. Kiwify, Hotmart e Cakto também avisam a venda pelo webhook',
+                    itens: [
+                       { name: 'Kiwify', domain: 'kiwify.com.br', faz: 'Link, vendas e carrinho' },
+                       { name: 'Hotmart', domain: 'hotmart.com', faz: 'Link, vendas e Pix' },
+                       { name: 'Cakto', domain: 'cakto.com.br', faz: 'Link, vendas e carrinho' },
+                       { name: 'Kirvano', domain: 'kirvano.com', faz: 'Link do produto' },
+                    ],
+                 },
+                 {
+                    grupo: 'Links da Stone e da Ton',
+                    nota: 'Você cola o link, o agente envia e a confirmação do pagamento é feita por você',
+                    itens: [
+                       { name: 'Stone', domain: 'stone.com.br', faz: 'Link de pagamento' },
+                       { name: 'Ton', domain: 'ton.com.br', faz: 'Link de pagamento' },
                     ],
                  },
                  {
@@ -527,7 +546,7 @@ export default function Home() {
                  <div key={bloco.grupo} className="max-w-4xl mx-auto mb-10 last:mb-0">
                     <h3 className="text-lg font-semibold text-white">{bloco.grupo}</h3>
                     <p className="text-sm text-slate-400 mb-5">{bloco.nota}</p>
-                    <div className={`grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 ${bloco.itens.length === 4 ? "lg:grid-cols-4" : ""}`}>
+                    <div className={`grid grid-cols-2 gap-4 md:gap-6 ${bloco.itens.length === 2 ? "max-w-xl mx-auto" : "md:grid-cols-3"} ${bloco.itens.length === 4 ? "lg:grid-cols-4" : ""}`}>
                        {bloco.itens.map(tool => (
                           <div key={tool.name} className="relative flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl p-5 w-full hover:border-indigo-500 hover:-translate-y-1 transform transition-all duration-300 group shadow-lg">
                              {'badge' in tool && tool.badge && (
