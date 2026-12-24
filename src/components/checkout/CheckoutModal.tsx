@@ -372,10 +372,11 @@ export function CheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative scrollbar-hide">
+    <div className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white text-slate-900 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative scrollbar-hide">
         <button
           onClick={onClose}
+          aria-label="Fechar"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
         >
           <X className="w-6 h-6" />
