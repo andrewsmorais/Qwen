@@ -72,7 +72,7 @@ export default function TermosPage() {
             <strong className="text-slate-900">3.3. Renovação Automática:</strong> As assinaturas são renovadas de forma automática ao término de cada ciclo (30 dias para planos mensais, 90 dias para trimestrais ou 365 dias para anuais), sendo o valor debitado no método de pagamento cadastrado, salvo manifestação expressa de cancelamento antes da data de renovação.
           </p>
           <p>
-            <strong className="text-slate-900">3.4. Consumo de Recursos Computacionais e Tokens de IA:</strong> Os planos incluem uso de IA dentro de uma franquia de uso justo, com cotas mensais. Caso o USUÁRIO atinja o teto estipulado para o ciclo, o serviço de IA poderá ter a velocidade limitada ou solicitar upgrade de plano.
+            <strong className="text-slate-900">3.4. Uso de Inteligência Artificial:</strong> Os planos não têm cota mensal de mensagens ou de tokens de IA. Vale a regra de uso justo do item 3.2: diante de consumo muito acima do normal, a CONTRATADA conversa com o USUÁRIO antes de tomar qualquer medida, ressalvados os casos de fraude ou de risco à plataforma previstos no item 4.3.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">4. Inadimplência, Suspensão e Rescisão pela CONTRATADA</h2>
@@ -88,7 +88,7 @@ export default function TermosPage() {
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">5. Conexões de WhatsApp e Responsabilidade de Terceiros</h2>
           <p>
-            <strong className="text-slate-900">5.1.</strong> O USUÁRIO conecta seus próprios números telefônicos à plataforma através do leitor de QR Code ou APIs de mensageria. Nos planos Essencial e Impulso a conexão é feita por QR Code, no mesmo modelo do WhatsApp Web, e <strong className="text-slate-900">não é uma integração oficial da Meta</strong>. O USUÁRIO declara estar ciente de que esse tipo de conexão pode ser desconectado, restringido ou banido pelo WhatsApp a qualquer tempo, inclusive sem aviso. Para reduzir esse risco, a plataforma não oferece disparo de mensagens em massa nesses planos. A conexão pela API oficial é contratada à parte, conforme o item 3.1.
+            <strong className="text-slate-900">5.1.</strong> O USUÁRIO conecta seus próprios números telefônicos à plataforma através do leitor de QR Code ou APIs de mensageria. Nos planos Essencial, Impulso e Escala a conexão é feita por QR Code, no mesmo modelo do WhatsApp Web, e <strong className="text-slate-900">não é uma integração oficial da Meta</strong>. O USUÁRIO declara estar ciente de que esse tipo de conexão pode ser desconectado, restringido ou banido pelo WhatsApp a qualquer tempo, inclusive sem aviso. Para reduzir esse risco, nenhum plano inclui disparo de mensagens em massa. Campanhas e prospecção são um extra contratado à parte, e o risco de bloqueio do número usado nelas é do USUÁRIO. A conexão pela API oficial também é contratada à parte, conforme o item 3.1.
           </p>
           <p>
             <strong className="text-slate-900">5.2. Isenção de Responsabilidade sobre Bloqueios:</strong> O ChatAI Online atua exclusivamente como intermediador tecnológico de automação. A CONTRATADA não possui qualquer vínculo corporativo com a Meta Platforms Inc. (WhatsApp). O USUÁRIO reconhece expressamente que práticas como o envio de spam, disparo em massa não solicitado, violação dos termos de serviço do WhatsApp ou aquisição de listas de contatos frias podem acarretar o banimento do número telefônico pela operadora da rede social, isentando o ChatAI Online de qualquer ônus, indenização ou ressarcimento decorrente de sanções aplicadas por terceiros.
@@ -139,7 +139,7 @@ export default function TermosPage() {
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">8. Cancelamento, Arrependimento e Reembolso</h2>
           <p>
-            <strong className="text-slate-900">8.1. Direito de Arrependimento (Art. 49 do CDC):</strong> Para novas assinaturas, o USUÁRIO que atuar como consumidor final tem o prazo improrrogável de até 7 (sete) dias corridos, contados da data de contratação, para requerer o cancelamento com reembolso total do valor pago, bastando solicitar através do e-mail <a href="mailto:suporte@chataionline.io" className="text-indigo-600 hover:text-indigo-700 transition-colors">suporte@chataionline.io</a>.
+            <strong className="text-slate-900">8.1. Direito de Arrependimento (Art. 49 do CDC):</strong> Para novas assinaturas, o USUÁRIO que atuar como consumidor final tem o prazo improrrogável de até 7 (sete) dias corridos, contados da data de confirmação do primeiro pagamento, para requerer o cancelamento com reembolso total do valor pago, bastando solicitar através do e-mail <a href="mailto:suporte@chataionline.io" className="text-indigo-600 hover:text-indigo-700 transition-colors">suporte@chataionline.io</a>.
           </p>
           <p>
             <strong className="text-slate-900">8.2. Cancelamento Regular:</strong> O cancelamento pode ser efetuado a qualquer momento através do painel da conta ou mediante solicitação formal ao suporte. Ao cancelar, a renovação futura é suspensa, e o USUÁRIO manterá acesso até o último dia do período faturado, não havendo reembolso proporcional referente aos dias não utilizados dentro do ciclo vigente.

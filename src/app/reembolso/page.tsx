@@ -19,7 +19,7 @@ export default function ReembolsoPage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Cancelamento e Reembolso</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 28 de setembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -41,7 +41,7 @@ export default function ReembolsoPage() {
           </p>
           <ul className="list-disc pl-6 space-y-3 mt-4 text-slate-700">
             <li><strong className="text-slate-900 font-semibold">E-mail de Suporte:</strong> <a href="mailto:suporte@chataionline.io" className="text-indigo-600 hover:text-indigo-700 transition-colors">suporte@chataionline.io</a> com o assunto &quot;Solicitação de Reembolso - [Seu E-mail de Cadastro]&quot;.</li>
-            <li><strong className="text-slate-900 font-semibold">Abertura de Chamado:</strong> Diretamente no painel de suporte ao cliente do CRM.</li>
+            <li><strong className="text-slate-900 font-semibold">WhatsApp de Suporte:</strong> (12) 98166-7389.</li>
           </ul>
           <p>
             <strong className="text-slate-900 font-semibold">2.2.</strong> A mensagem deverá conter o nome completo, CPF/CNPJ, e-mail utilizado no cadastro e o comprovante ou identificador da transação de pagamento.
@@ -57,21 +57,21 @@ export default function ReembolsoPage() {
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">4. Cancelamento de Assinaturas e Renovação Automática</h2>
           <p>
-            <strong className="text-slate-900 font-semibold">4.1. Ciclos Recorrentes:</strong> Os planos do ChatAI Online operam por assinatura pré-paga com renovação automática periódica (mensal ou anual).
+            <strong className="text-slate-900 font-semibold">4.1. Ciclos Recorrentes:</strong> Os planos do ChatAI Online operam por assinatura pré-paga com renovação automática periódica (mensal, trimestral ou anual).
           </p>
           <p>
             <strong className="text-slate-900 font-semibold">4.2. Cancelamento a Qualquer Momento:</strong> O cliente pode solicitar o cancelamento da renovação automática a qualquer momento antes do próximo ciclo de cobrança, diretamente no painel do usuário ou pelo e-mail <a href="mailto:suporte@chataionline.io" className="text-indigo-600 hover:text-indigo-700 transition-colors">suporte@chataionline.io</a>.
           </p>
           <p>
-            <strong className="text-slate-900 font-semibold">4.3. Efeito do Cancelamento:</strong> Ao cancelar a assinatura após o período de 7 dias da compra inicial, a cobrança do ciclo seguinte é imediatamente interrompida. O cliente continuará com acesso total aos recursos contratados até o término do ciclo já pago, não havendo reembolso proporcional referente aos dias restantes do período corrente.
+            <strong className="text-slate-900 font-semibold">4.3. Efeito do Cancelamento:</strong> Ao cancelar a assinatura após o período de 7 dias contado do primeiro pagamento, a cobrança do ciclo seguinte é imediatamente interrompida. O cliente continuará com acesso total aos recursos contratados até o término do ciclo já pago, não havendo reembolso proporcional referente aos dias restantes do período corrente.
           </p>
 
-          <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">5. Planos Anuais</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">5. Planos Trimestrais e Anuais</h2>
           <p>
-            <strong className="text-slate-900 font-semibold">5.1.</strong> Para planos com faturamento anual que se encontrem fora do prazo de garantia de 7 dias, o cancelamento interrompe a cobrança do próximo ano.
+            <strong className="text-slate-900 font-semibold">5.1.</strong> Para planos com faturamento trimestral ou anual que se encontrem fora do prazo de garantia de 7 dias, o cancelamento interrompe a cobrança do ciclo seguinte.
           </p>
           <p>
-            <strong className="text-slate-900 font-semibold">5.2.</strong> O cancelamento antecipado de contratos anuais não confere direito à devolução de valores proporcionais aos meses não usufruídos, mantendo-se a disponibilização da plataforma até o fim dos 12 meses faturados.
+            <strong className="text-slate-900 font-semibold">5.2.</strong> O cancelamento antecipado de contratos trimestrais ou anuais não confere direito à devolução de valores proporcionais aos meses não usufruídos, mantendo-se a disponibilização da plataforma até o fim do ciclo faturado.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">6. Bloqueios de Instâncias e Serviços Terceiros</h2>

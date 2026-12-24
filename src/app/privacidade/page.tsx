@@ -19,7 +19,7 @@ export default function PrivacidadePage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Privacidade</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 22 de outubro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -41,7 +41,7 @@ export default function PrivacidadePage() {
           <p>Recolhemos os seguintes tipos de informações:</p>
           <ul className="list-disc pl-6 space-y-3 mt-4 text-slate-700">
             <li><strong className="text-slate-900 font-semibold">Dados de Registo e Conta:</strong> Nome completo, endereço de correio eletrónico profissional, número de telefone/WhatsApp, palavra-passe encriptada e dados cadastrais da empresa/faturação.</li>
-            <li><strong className="text-slate-900 font-semibold">Dados de Pagamento:</strong> Os dados de transação financeira (Pix, cartões de crédito e faturas) são processados diretamente por gateways de pagamento certificados (PCI-DSS), não ficando os números de cartões armazenados nos nossos servidores.</li>
+            <li><strong className="text-slate-900 font-semibold">Dados de Pagamento:</strong> Os pagamentos (Pix, cartão de crédito e boleto) são processados pela empresa de pagamento Asaas. Os dados do cartão são digitados na nossa página, passam pelo nosso servidor apenas para serem enviados ao Asaas por conexão criptografada, e não ficam armazenados nos nossos servidores. Guardamos somente um código embaralhado que identifica o cartão, sem permitir recuperar o número, para que o teste grátis seja concedido uma única vez por cartão.</li>
             <li><strong className="text-slate-900 font-semibold">Dados Operacionais do CRM e Atendimento:</strong> Mensagens trocadas, históricos de conversas, etiquetas (tags), etapas de funil, ficheiros e anexos enviados voluntariamente pelos utilizadores e leads durante as conversações.</li>
             <li><strong className="text-slate-900 font-semibold">Base de Conhecimento para IA:</strong> Textos, respostas-padrão, tabelas de preços e catálogos fornecidos pelo utilizador para configurar o treino do seu agente de vendas e atendimento.</li>
             <li><strong className="text-slate-900 font-semibold">Dados Técnicos de Navegação:</strong> Endereço IP, tipo de navegador, sistema operativo, páginas acedidas, carimbos de data/hora e identificadores de sessão.</li>
@@ -70,10 +70,11 @@ export default function PrivacidadePage() {
             <li><strong className="text-slate-900 font-semibold">Infraestrutura Cloud e Bases de Dados:</strong> Servidores VPS, instâncias de computação e bases de dados encriptadas (como serviços de nuvem e Redis de alta disponibilidade).</li>
             <li><strong className="text-slate-900 font-semibold">Serviços de Inteligência Artificial:</strong> Dados de conversação e comandos enviados via API para modelos de IA estritamente para o processamento de respostas em tempo real.</li>
             <li><strong className="text-slate-900 font-semibold">Gateways de Pagamento:</strong> Processadoras de pagamento responsáveis por validar assinaturas e cobranças dos planos.</li>
+            <li><strong className="text-slate-900 font-semibold">Integrações ligadas pelo próprio USUÁRIO:</strong> Quando o USUÁRIO conecta ao CRM serviços de terceiros (como plataformas de anúncios, lojas virtuais ou webhooks), os dados necessários são enviados a esses serviços por ordem dele.</li>
             <li><strong className="text-slate-900 font-semibold">Autoridades Governamentais:</strong> Quando exigido por lei, decisão judicial ou ordem de autoridade competente.</li>
           </ul>
           <p>
-            <strong className="text-slate-900 font-semibold">Principais fornecedores (operadores):</strong> Hostinger (servidores VPS onde a plataforma roda), Supabase (banco de dados e autenticação), Asaas (cobrança e pagamentos), OpenAI (modelos de inteligência artificial e transcrição de áudio) e Resend (envio de e-mails). Esta lista pode mudar à medida que a plataforma evolui, e a versão atual está sempre nesta página.
+            <strong className="text-slate-900 font-semibold">Principais fornecedores (operadores):</strong> Hostinger (servidores VPS onde a plataforma roda), Supabase (banco de dados e autenticação), Asaas (cobrança e pagamentos), OpenAI (modelos de inteligência artificial e transcrição de áudio) e Resend (envio de e-mails). Quando a verificação contra robôs está ativada no pagamento, a Cloudflare também recebe dados técnicos do navegador. Esta lista pode mudar à medida que a plataforma evolui, e a versão atual está sempre nesta página.
           </p>
           <p>
             <strong className="text-slate-900 font-semibold">Transferência internacional:</strong> alguns desses fornecedores podem tratar dados em servidores fora do Brasil. Nesses casos, exigimos garantias contratuais e medidas de segurança compatíveis com a LGPD (art. 33).
