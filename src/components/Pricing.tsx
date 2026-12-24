@@ -33,6 +33,50 @@ const moeda = new Intl.NumberFormat("pt-BR", {
 const UUID_RX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/**
+ * Os três cards listam os MESMOS recursos, na mesma ordem, para ficarem do
+ * mesmo tamanho e comparáveis linha a linha. Cada plano inclui os recursos dos
+ * anteriores; o que ele não tem aparece apagado.
+ */
+const TODOS_OS_RECURSOS = CARDS.flatMap((card, aPartirDe) =>
+  card.recursos.map((texto) => ({ texto, aPartirDe })),
+);
+
+function ItemDoPlano({
+  texto,
+  incluido,
+  negrito = false,
+}: {
+  texto: string;
+  incluido: boolean;
+  negrito?: boolean;
+}) {
+  // No celular os cards ficam um embaixo do outro: o que falta não aparece.
+  return (
+    <li
+      data-incluido={incluido}
+      className={`flex gap-2.5 py-1.5 text-[14.5px] leading-snug ${
+        !incluido
+          ? "text-[#8a85ad] max-lg:hidden"
+          : negrito
+            ? "font-semibold text-white"
+            : "text-[#dcd9f0]"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`w-3.5 flex-none text-center font-bold ${incluido ? "text-[#a07bff]" : ""}`}
+      >
+        {incluido ? "✓" : "–"}
+      </span>
+      <span>
+        {incluido ? null : <span className="sr-only">Não incluído: </span>}
+        {texto}
+      </span>
+    </li>
+  );
+}
+
 export function Pricing() {
   const [period, setPeriod] = useState<Period>("mensal");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -90,8 +134,8 @@ export function Pricing() {
           </div>
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-3">
-          {CARDS.map((card) => {
+        <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-3">
+          {CARDS.map((card, posicao) => {
             const periodo = periodos[period];
             const selecao = selecionarPlano(card.slug, periodo.ciclo);
             const sobConsulta = selecao.plano.sob_consulta;
@@ -110,7 +154,7 @@ export function Pricing() {
                 data-plano={card.slug}
                 className={`rounded-[18px] bg-gradient-to-b from-[#1d1940] to-[#17142e] p-7 text-left ${
                   card.destaque
-                    ? "border-[1.5px] border-[#a07bff] shadow-[0_0_0_4px_rgba(124,77,255,0.12)] lg:-mt-3.5"
+                    ? "border-[1.5px] border-[#a07bff] shadow-[0_0_0_4px_rgba(124,77,255,0.12)]"
                     : "border border-[#2c2752]"
                 }`}
               >
@@ -120,7 +164,7 @@ export function Pricing() {
                 <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#a07bff]">
                   {card.tag}
                 </p>
-                <p className="mb-5 mt-3.5 min-h-[46px] text-[15px] leading-relaxed text-[#a7a3c7]">
+                <p className="mb-5 mt-3.5 min-h-[46px] text-[15px] leading-relaxed text-[#a7a3c7] lg:min-h-[72px]">
                   {card.descricao}
                 </p>
 
@@ -186,24 +230,18 @@ export function Pricing() {
                 )}
 
                 <p className="mb-3 mt-6 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#a7a3c7]">
-                  {card.rotuloDaLista}
+                  O que vem no plano
                 </p>
                 <ul className="space-y-0">
-                  {[...card.principais, ...card.recursos].map((item, i) => (
-                    <li
-                      key={item}
-                      className={`flex gap-2.5 py-1.5 text-[14.5px] leading-snug ${
-                        i < card.principais.length
-                          ? "font-semibold text-white"
-                          : "text-[#dcd9f0]"
-                      }`}
-                    >
-                      <span
-                        aria-hidden
-                        className="mt-[7px] h-[7px] w-[7px] flex-none rounded-full bg-[#a07bff]"
-                      />
-                      {item}
-                    </li>
+                  {card.principais.map((item) => (
+                    <ItemDoPlano key={item} texto={item} incluido negrito />
+                  ))}
+                  {TODOS_OS_RECURSOS.map(({ texto, aPartirDe }) => (
+                    <ItemDoPlano
+                      key={texto}
+                      texto={texto}
+                      incluido={posicao >= aPartirDe}
+                    />
                   ))}
                 </ul>
               </div>

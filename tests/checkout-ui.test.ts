@@ -51,6 +51,13 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
       "6 números de WhatsApp", "3 agentes de IA", "3 chatbots", "CRM com 6 funis",
       "Radar de conversas", "Cobrados à parte",
     ]) expect(html).toContain(numero);
+    // Os três cards têm as mesmas linhas; o que o plano não tem vem marcado.
+    const linhas = html.split('data-plano="').slice(1).map((c) => ({
+      total: c.split('data-incluido="').length - 1,
+      fora: c.split('data-incluido="false"').length - 1,
+    }));
+    expect(new Set(linhas.map((l) => l.total)).size).toBe(1);
+    expect(linhas.map((l) => l.fora > 0)).toEqual([true, true, false]);
     // O Escala agora vai ao checkout como os outros: nada de "a partir de" nem contato.
     expect(html).not.toContain("a partir de");
     expect(html).not.toContain("Falar com especialista");
