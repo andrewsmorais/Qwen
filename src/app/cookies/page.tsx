@@ -19,45 +19,40 @@ export default function CookiesPage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Cookies</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 28 de setembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
           <p>
-            O ChatAI Online, operado por Andrews Rocha De Morais, inscrito sob o CPF n.º 423.495.698-88, com sede na Avenida Marginal, 761, CEP 11687-147, Ubatuba - São Paulo, Brasil, utiliza cookies e tecnologias de rastreio semelhantes no website <em className="text-slate-500">chataionline.io</em> e nos seus subdomínios.
+            O ChatAI Online, operado por Andrews Rocha De Morais, inscrito sob o CPF n.º 423.495.698-88, com sede na Avenida Marginal, 761, CEP 11687-147, Ubatuba - São Paulo, Brasil, explica nesta página como usa cookies e tecnologias semelhantes no website <em className="text-slate-500">chataionline.io</em> e nos seus subdomínios.
           </p>
           <p>
-            Esta Política de Cookies explica o que são cookies, como os utilizamos para melhorar a sua experiência na plataforma e como pode geri-los ou desativá-los no seu navegador.
+            Esta Política de Cookies explica o que são cookies, para que os utilizamos e como pode geri-los ou desativá-los no seu navegador.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">1. O que são Cookies?</h2>
           <p><strong className="text-slate-900 font-semibold">1.1.</strong> Cookies são pequenos ficheiros de texto guardados no seu computador, telemóvel ou tablet quando visita um website ou utiliza uma aplicação online.</p>
-          <p><strong className="text-slate-900 font-semibold">1.2.</strong> Estes ficheiros armazenam informações pontuais de navegação que permitem reconhecer o seu dispositivo, manter a sua sessão ativa no CRM, memorizar preferências e recolher métricas para otimização de desempenho.</p>
+          <p><strong className="text-slate-900 font-semibold">1.2.</strong> Estes ficheiros armazenam informações pontuais de navegação que permitem reconhecer o seu dispositivo, manter a sua sessão ativa no CRM e memorizar preferências.</p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">2. Categorias de Cookies Utilizados</h2>
-          <p>O ChatAI Online utiliza cookies classificados nas seguintes categorias:</p>
+          <p>Usamos apenas o necessário para o sistema funcionar:</p>
           <ul className="list-disc pl-6 space-y-4 mt-4 text-slate-700">
             <li>
               <strong className="text-slate-900 font-semibold block mb-1">Cookies Estritamente Necessários (Essenciais):</strong>
-              Fundamentais para o funcionamento da plataforma e navegação segura. Permitem a autenticação do utilizador, a permanência na sessão do CRM e a proteção contra acessos fraudulentos. Não podem ser desativados sem comprometer o acesso aos serviços do sistema.
+              Fundamentais para o login e a navegação segura no CRM. Não podem ser desativados sem comprometer o acesso ao sistema.
             </li>
             <li>
-              <strong className="text-slate-900 font-semibold block mb-1">Cookies de Desempenho e Análise:</strong>
-              Recolhem dados estatísticos e anónimos sobre como os visitantes interagem com a landing page (páginas mais vistas, tempo de permanência e possíveis mensagens de erro). Ajudam-nos a identificar falhas de usabilidade e a melhorar a velocidade de carregamento da aplicação.
-            </li>
-            <li>
-              <strong className="text-slate-900 font-semibold block mb-1">Cookies de Funcionalidade:</strong>
-              Gravam escolhas e preferências do utilizador (tais como preferências de idioma, estado de menus e filtros aplicados no funil de vendas do CRM). Evitam que precise de reconfigurar o painel a cada novo acesso.
-            </li>
-            <li>
-              <strong className="text-slate-900 font-semibold block mb-1">Cookies de Conversão e Marketing (Opcionais):</strong>
-              Utilizados para medir a eficiência de campanhas de anúncios em canais como Meta Ads e Google Ads. Permitem identificar a origem do tráfego que chega aos planos de assinatura, sem armazenar dados financeiros sensíveis.
+              <strong className="text-slate-900 font-semibold block mb-1">Preferências:</strong>
+              Gravam no seu navegador escolhas feitas no CRM (como aparência, estado de menus e filtros), para não precisar reconfigurar o painel a cada acesso.
             </li>
           </ul>
+          <p>
+            <strong className="text-slate-900 font-semibold">Não usamos, hoje, cookies de análise de visitas nem de publicidade</strong> no site <em className="text-slate-500">chataionline.io</em>. Se passarmos a usar, atualizaremos esta página antes e pediremos o seu consentimento quando a lei exigir.
+          </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">3. Cookies de Terceiros</h2>
-          <p><strong className="text-slate-900 font-semibold">3.1.</strong> Algumas ferramentas integradas no nosso website podem instalar cookies próprios através do seu navegador, tais como fornecedores de análise de tráfego, pixels de anúncios e plataformas de alojamento/CDN.</p>
-          <p><strong className="text-slate-900 font-semibold">3.2.</strong> Esses terceiros processam os dados de acordo com as suas próprias políticas de privacidade, cabendo ao ChatAI Online garantir que apenas parceiros em conformidade com as diretrizes de proteção de dados sejam utilizados na infraestrutura.</p>
+          <p><strong className="text-slate-900 font-semibold">3.1.</strong> Alguns serviços de terceiros podem gravar cookies próprios em situações específicas: a Cloudflare, na verificação contra robôs durante o pagamento (quando ativada), e a Meta, quando o USUÁRIO escolhe conectar a API oficial do WhatsApp dentro do CRM.</p>
+          <p><strong className="text-slate-900 font-semibold">3.2.</strong> Esses terceiros tratam os dados de acordo com as suas próprias políticas de privacidade.</p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">4. Como Gerir ou Desativar Cookies</h2>
           <p><strong className="text-slate-900 font-semibold">4.1.</strong> Pode alterar as permissões de cookies a qualquer momento diretamente nas definições do seu navegador web. A maioria dos browsers permite bloquear todos os cookies, rejeitar cookies de terceiros ou alertar quando um cookie é enviado.</p>
