@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertCircle, CreditCard } from "lucide-react";
 import type { Metadata } from "next";
+import { CRM_URL } from "@/lib/urls";
 
 /** Página de aviso para quem já é cliente: não é conteúdo para busca nem para IA. */
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function AssinaturaExpiradaPage() {
           </Link>
           
           <Link 
-            href="/login"
+            href={`${CRM_URL}/login`}
             className="block text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors"
           >
             Voltar para o login

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase";
 import { fimDoCiclo } from "@/lib/ciclo-assinatura";
-import { deletePayment, updateSubscriptionValue } from "@/lib/asaas/client";
+import {
+  deletePayment,
+  deleteSubscription,
+  updateSubscriptionValue,
+} from "@/lib/asaas/client";
 import {
   LIMPA_TROCA,
   downgradeVenceu,
@@ -10,6 +14,7 @@ import {
   planoDoCatalogo,
   valorDoCiclo,
 } from "@/lib/troca-de-plano";
+import { ESPERA_DE_TENTATIVA_MS } from "@/lib/recontratar";
 import crypto from "crypto";
 
 export async function POST(req: NextRequest) {
@@ -48,7 +53,21 @@ export async function POST(req: NextRequest) {
         { error: "Subscription lookup failed" },
         { status: 503 },
       );
-    if (!sub) return NextResponse.json({ received: true, matched: false });
+    if (!sub) {
+      // Cartão cobrado na hora: o aviso de pago pode chegar ANTES de o checkout
+      // gravar o id da assinatura. Responder "recebido" perdia o aviso, e quem
+      // pagou ficava sem acesso. Havendo contratação em curso nesta empresa,
+      // pede reentrega; não vincula nada pela referência.
+      if (
+        (evento === "PAYMENT_CONFIRMED" || evento === "PAYMENT_RECEIVED") &&
+        (await contratacaoEmCurso(supabase, event?.payment?.externalReference))
+      )
+        return NextResponse.json(
+          { error: "Checkout in progress; retry event" },
+          { status: 503 },
+        );
+      return NextResponse.json({ received: true, matched: false });
+    }
     const update: Record<string, unknown> = {};
     const dueDate = event?.payment?.dueDate;
     if (evento === "PAYMENT_CONFIRMED" || evento === "PAYMENT_RECEIVED") {
@@ -183,6 +202,15 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     if (evento === "PAYMENT_REFUNDED") {
+      // Dinheiro devolvido encerra a recorrência. Antes só o acesso era
+      // suspenso, e o cartão voltava a ser cobrado no mês seguinte.
+      try {
+        if (!sub.canceled_at) await deleteSubscription(subId);
+      } catch {
+        console.warn(
+          `[asaas-webhook] reembolso feito, mas a recorrência ${subId} não foi encerrada (org ${sub.organization_id}): cancelar no Asaas`,
+        );
+      }
       // Avisa o CRM, que escreve ao cliente "reembolso confirmado". Só o estorno
       // (não a contestação) e só depois de a assinatura ter sido suspensa. É
       // cortesia: falhar aqui nunca desfaz nem repete o que o webhook já gravou.
@@ -218,6 +246,26 @@ export async function POST(req: NextRequest) {
       { status: 500 },
     );
   }
+}
+
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Há uma reserva do checkout, sem id do Asaas, feita há menos de 10 minutos? */
+async function contratacaoEmCurso(
+  supabase: ReturnType<typeof createSupabaseAdmin>,
+  referencia: unknown,
+): Promise<boolean> {
+  if (typeof referencia !== "string" || !UUID.test(referencia)) return false;
+  const { data } = await supabase
+    .from("subscriptions")
+    .select("updated_at")
+    .eq("organization_id", referencia)
+    .eq("status", "suspended")
+    .is("asaas_subscription_id", null)
+    .maybeSingle();
+  const desde = data?.updated_at ? Date.parse(data.updated_at) : NaN;
+  return Date.now() - desde < ESPERA_DE_TENTATIVA_MS;
 }
 
 /**

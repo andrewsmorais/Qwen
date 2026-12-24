@@ -81,6 +81,29 @@ Para conferir: `ss -ltnp | grep ':3001'` tem de mostrar `172.16.2.1:3001`, e
 nunca `*:3001`. Se a rede do Docker do CRM for recriada com outro endereço,
 troque o `172.16.2.1` aqui e no bloco do Caddyfile.
 
+## Trava contra robôs no checkout (recomendada antes de anunciar)
+
+O checkout já sabe usar o Turnstile, da Cloudflare (grátis), mas ele nasce
+**desligado**. Sem ele, quem segura robô testando cartão roubado é só o limite de
+tentativas. Crie o widget no painel da Cloudflare para `chataionline.io` e ponha
+as duas chaves no `.env` da página, **antes do build** (a primeira entra na página
+durante o build):
+
+```
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=...
+TURNSTILE_SECRET_KEY=...
+```
+
+Ponha as duas juntas: só a secreta, e nenhuma compra passa.
+
+## Avisos do Asaas (webhook)
+
+No painel do Asaas, o webhook precisa ter ligados os eventos de cobrança
+(confirmada, recebida, vencida, removida, estornada, contestação) e os de
+assinatura (atualizada, inativada, removida). Um aviso de pagamento pode receber
+`503` uma vez e ser reenviado pelo Asaas: é o checkout ainda gravando a
+assinatura, e é esperado.
+
 ## A instalação usa npm
 
 A VPS instala com `npm ci`. O `.npmrc` do repositório liga `legacy-peer-deps`,

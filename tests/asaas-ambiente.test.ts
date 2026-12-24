@@ -36,7 +36,7 @@ describe("ambiente financeiro selecionado sem nenhuma requisição real", () => 
       creditCardHolderInfo: {
         name: "Fictício",
         email: "ficticio@example.test",
-        cpfCnpj: "12345678901",
+        cpfCnpj: "12345678909",
         postalCode: "01001000",
         addressNumber: "1",
         phone: "11999999999",

@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
   deleteUser: vi.fn(),
   orgInsertCodes: [] as string[],
   deletes: [] as string[],
+  noAsaas: vi.fn(),
+  deleteSubscription: vi.fn(),
   customer: vi.fn(),
   tokenize: vi.fn(),
   createSubscription: vi.fn(),
@@ -28,6 +30,8 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/asaas/client", () => ({
+  assinaturasDaOrganizacao: m.noAsaas,
+  deleteSubscription: m.deleteSubscription,
   clienteDaOrganizacao: m.customer,
   tokenizeCreditCard: m.tokenize,
   createSubscription: m.createSubscription,
@@ -188,7 +192,7 @@ const base = {
   customer: {
     name: "Cliente Fictício",
     email: "cliente@example.test",
-    cpfCnpj: "12345678901",
+    cpfCnpj: "12345678909",
     phone: "11999999999",
   },
 };
@@ -232,6 +236,8 @@ beforeEach(() => {
   m.tokenize.mockResolvedValue({ creditCardToken: "token-ficticio" });
   m.customer.mockResolvedValue({ id: "cus_ficticio" });
   m.createSubscription.mockResolvedValue({ id: "sub_ficticia" });
+  m.noAsaas.mockResolvedValue([]);
+  m.deleteSubscription.mockResolvedValue({ deleted: true });
   m.payments.mockResolvedValue({ data: [] });
   vi.stubEnv("ASAAS_WEBHOOK_SECRET", SECRET);
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "chave-de-teste-sem-valor");
@@ -754,12 +760,8 @@ describe("webhook real autentica, limita reconciliação e pede repetição apó
       "asaas_subscription_id",
       "sub_desconhecida",
     ]);
-    expect(m.queries).not.toContainEqual([
-      "subscriptions",
-      "eq",
-      "organization_id",
-      ORG,
-    ]);
+    // A referência só serve para PERGUNTAR se há contratação em curso (reserva
+    // sem id do Asaas); vincular por ela, nunca: nada foi gravado acima.
   });
   it("falha de leitura no banco retorna 503 para repetir evento", async () => {
     m.lookupError = true;
@@ -775,5 +777,40 @@ describe("webhook real autentica, limita reconciliação e pede repetição apó
     m.zeroUpdatedRows = true;
     expect((await send("PAYMENT_RECEIVED")).status).toBe(503);
     expect(m.subscription?.status).toBe("trialing");
+  });
+});
+
+describe("aviso de pago no meio da contratação (24/12/2026)", () => {
+  const avisar = () =>
+    webhook(
+      request(
+        {
+          event: "PAYMENT_CONFIRMED",
+          payment: {
+            subscription: "sub_nova",
+            id: "pay_nova",
+            dueDate: "2026-12-24",
+            externalReference: ORG,
+          },
+        },
+        { "asaas-access-token": SECRET },
+      ),
+    );
+  const reserva = (minutos: number) => ({
+    id: "linha",
+    organization_id: ORG,
+    status: "suspended",
+    asaas_subscription_id: null,
+    updated_at: new Date(Date.now() - minutos * 60_000).toISOString(),
+  });
+  it("reserva de agora há pouco: 503, o Asaas reentrega e nada é gravado", async () => {
+    m.subscription = reserva(1);
+    expect((await avisar()).status).toBe(503);
+    expect(m.updates).toEqual([]);
+  });
+  it("reserva velha: 200, para não travar a fila de avisos para sempre", async () => {
+    m.subscription = reserva(30);
+    expect((await avisar()).status).toBe(200);
+    expect(m.updates).toEqual([]);
   });
 });

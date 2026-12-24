@@ -8,7 +8,7 @@ export const CARTAO_FICTICIO = {
   holder_info: {
     name: "Cliente Teste",
     email: "cliente@example.com",
-    cpfCnpj: "12345678901",
+    cpfCnpj: "12345678909",
     postalCode: "01001000",
     addressNumber: "1",
     phone: "11999999999",

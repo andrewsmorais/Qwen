@@ -76,3 +76,11 @@ describe("quem pode contratar de novo", () => {
     );
   });
 });
+
+describe("recorrência já encerrada no Asaas não prende a pessoa (24/12/2026)", () => {
+  it.each(["suspended", "past_due", "pending"])("%s com canceled_at: pode", (status) => {
+    const linha = { ...base, status, asaas_subscription_id: "sub_velha" };
+    expect(podeRecontratar({ ...linha, canceled_at: "2026-10-20T00:00:00Z" }, agora)).toEqual({ pode: true });
+    expect(podeRecontratar({ ...linha, canceled_at: null }, agora).pode).toBe(false);
+  });
+});
