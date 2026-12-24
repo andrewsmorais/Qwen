@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +12,8 @@ import {
   SITE,
   jsonLdDaPagina,
   metadadosDaPagina,
+  metadadosDoGuia,
+  jsonLdDoGuia,
   jsonLdOrganizacao,
   jsonLdPerguntas,
   jsonLdProduto,
@@ -19,6 +21,7 @@ import {
   jsonLdSite,
 } from "@/lib/seo/site";
 import { buscar } from "@/lib/seo/busca";
+import { GUIAS, caminhoDoGuia } from "@/lib/seo/guias";
 
 /**
  * O que os robôs de busca e de IA leem tem de dizer o MESMO que a página e o
@@ -147,7 +150,7 @@ describe("SEO por página (20/11/2026)", () => {
   it("o mapa do site usa o MESMO endereço que o canonical de cada página", () => {
     for (const item of sitemap()) {
       const caminho = item.url.slice(SITE.url.length) || "/";
-      expect(SITE.paginas.some((p) => p.caminho === caminho)).toBe(true);
+      expect(SITE.paginas.some((p) => p.caminho === caminho) || GUIAS.some((g) => caminhoDoGuia(g.slug) === caminho)).toBe(true);
     }
     expect(sitemap()[0].url).toBe(SITE.url);
   });
@@ -156,5 +159,59 @@ describe("SEO por página (20/11/2026)", () => {
     expect(SITE.whatsappComercial.replace(/\D/g, "")).toBe(WHATSAPP_COMERCIAL);
     expect(linkDoWhatsapp("oi")).toBe(`https://wa.me/${WHATSAPP_COMERCIAL}?text=oi`);
     expect(gerarLlmsTxt(false)).toContain(`https://wa.me/${WHATSAPP_COMERCIAL}`);
+  });
+});
+
+describe("guias e arquivos para robôs (24/12/2026)", () => {
+  const publico = path.resolve(__dirname, "../public");
+
+  it("nenhum arquivo estático traz preço antigo nem número de documento", () => {
+    // O defeito: `/.well-known/ai-catalog.json`, escrito à mão, dizia R$ 107, 159
+    // e 234 e trazia o CPF do dono em formato de CNPJ.
+    const arquivos = readdirSync(publico, { recursive: true, encoding: "utf8" }).filter((f) => /\.(json|txt|xml|md)$/.test(f));
+    expect(arquivos).toContain("robots.txt");
+    for (const f of arquivos) {
+      const texto = readFileSync(path.join(publico, f), "utf8");
+      expect(texto, f).not.toMatch(/\b(107|159|234)\b|cnpj|\d{3}\.\d{3}\.\d{3}/i);
+    }
+  });
+
+  it("cada guia tem título, descrição e endereço próprios, no tamanho que o Google mostra", () => {
+    const titulos = new Set([...SITE.paginas.map((p) => p.tituloSeo as string), ...GUIAS.map((g) => g.tituloSeo)]);
+    expect(titulos.size).toBe(SITE.paginas.length + GUIAS.length);
+    for (const g of GUIAS) {
+      expect(metadadosDoGuia(g).alternates?.canonical).toBe(caminhoDoGuia(g.slug));
+      expect(g.tituloSeo.length).toBeLessThanOrEqual(60);
+      expect(g.descricao.length).toBeGreaterThan(70);
+      expect(g.descricao.length).toBeLessThanOrEqual(160);
+      for (const s of g.secoes) for (const b of s.blocos)
+        if (b.tipo === "tabela") for (const l of b.linhas) expect(l.length, g.slug).toBe(b.colunas.length);
+    }
+  });
+
+  it("os guias estão no mapa do site, no llms.txt, na busca e no dado estruturado", () => {
+    const mapa = sitemap().map((i) => i.url);
+    for (const g of GUIAS) {
+      const url = `${SITE.url}${caminhoDoGuia(g.slug)}`;
+      expect(mapa).toContain(url);
+      expect(gerarLlmsTxt()).toContain(`(${url})`);
+      expect(jsonLdDoGuia(g)["@graph"][0]).toMatchObject({ "@type": "Article", headline: g.titulo, mainEntityOfPage: url });
+    }
+    expect(buscar("carrinho abandonado")[0]?.url).toMatch(/^\/(guias|#)/);
+  });
+
+  it("a chave do IndexNow publicada é a mesma que o aviso usa", () => {
+    const script = readFileSync(path.resolve(__dirname, "../scripts/avisar-buscadores.mjs"), "utf8");
+    const chave = script.match(/CHAVE = "([0-9a-f]{32})"/)![1];
+    expect(readFileSync(path.join(publico, `${chave}.txt`), "utf8")).toBe(chave);
+  });
+
+  it("www leva ao endereço sem www, e o aviso de pagamento (/api) fica de fora", async () => {
+    const { default: config } = await import("../next.config");
+    const regra = (await config.redirects!()).find((r) => r.has)!;
+    const caminho = new RegExp(`^/${regra.source.match(/^\/:caminho\((.*)\)$/)![1]}$`);
+    expect(caminho.test("/guias/x")).toBe(true);
+    expect(caminho.test("/")).toBe(true);
+    expect(caminho.test("/api/asaas/webhook")).toBe(false);
   });
 });

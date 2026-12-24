@@ -98,3 +98,13 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Real-IP: 1.2.3.4" https://chataio
 ```
 
 Tem de responder `200`. O cabeçalho falso é trocado pelo Caddy e não chega à página.
+
+## Depois de publicar: avisar os buscadores
+
+```
+npm run avisar-buscadores
+```
+
+Avisa o Bing (de onde vem parte das respostas do ChatGPT e do Copilot) e os outros
+buscadores do IndexNow. O **Google** não usa esse aviso: nele, abra o Search
+Console e envie `sitemap.xml` uma vez.

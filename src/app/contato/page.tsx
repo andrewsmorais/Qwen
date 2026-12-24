@@ -6,7 +6,7 @@ export const metadata = metadadosDaPagina('/contato');
 
 export default function ContatoPage() {
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-300 py-16 px-6 font-sans">
+    <main className="min-h-screen bg-gray-950 text-gray-300 py-16 px-6 font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(jsonLdDaPagina('/contato')) }} />
       <div className="max-w-6xl mx-auto">
         <Link href="/" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 mb-8 transition-colors">
@@ -188,6 +188,6 @@ export default function ContatoPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -20,13 +20,6 @@ export const metadata: Metadata = {
     template: "%s | ChatAI Online",
   },
   description: SITE.descricao,
-  keywords: [
-    "CRM WhatsApp",
-    "agente de IA para vendas",
-    "chatbot WhatsApp",
-    "atendimento automatizado WhatsApp",
-    "CRM com IA",
-  ],
   authors: [{ name: "ChatAI Online" }],
   openGraph: {
     type: "website",

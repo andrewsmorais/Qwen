@@ -20,4 +20,4 @@ export function linkDoWhatsapp(mensagem: string): string {
  * O rosto do agente no quadro "Teste o nosso agente". Por enquanto é o logo;
  * para trocar, ponha a imagem em `public/` e mude o caminho aqui.
  */
-export const AVATAR_DO_AGENTE = "/logo.png";
+export const AVATAR_DO_AGENTE = "/logo-192.webp";

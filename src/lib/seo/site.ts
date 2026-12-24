@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PLANOS, type Plano } from "@/lib/planos";
 import { CARDS, DEFINICAO, PERGUNTAS_FREQUENTES, SO_NO_CHATAI } from "@/lib/oferta";
+import { caminhoDoGuia, type Guia } from "@/lib/seo/guias";
 
 /**
  * O QUE OS MECANISMOS DE BUSCA E DE IA LEEM SOBRE O CHATAI ONLINE.
@@ -43,7 +44,7 @@ export const SITE = {
    * sitemap e para o `dateModified`. Atualize à mão quando mudar a oferta —
    * data automática de build diria "mudou" a cada deploy, e isso é mentira.
    */
-  ultimaAtualizacao: "2026-11-20",
+  ultimaAtualizacao: "2026-12-24",
   /**
    * As páginas públicas. `titulo` é o nome curto (llms.txt, migalhas);
    * `tituloSeo` é o <title> da aba e do Google (o layout acrescenta
@@ -121,6 +122,18 @@ export const IMAGEM_DE_COMPARTILHAMENTO = {
   alt: "ChatAI Online: CRM com IA para WhatsApp. Agente de IA e chatbot que atendem, agendam e vendem por você.",
 } as const;
 
+/**
+ * Quando cada página mudou de verdade. A oferta mexe na inicial; as demais têm a
+ * própria data — dizer "mudou hoje" no site inteiro faz o Google ignorar a data.
+ */
+const DATA_POR_PAGINA: Record<string, string> = {
+  "/": SITE.ultimaAtualizacao,
+  "/termos": "2026-12-24",
+};
+export function dataDaPagina(caminho: string): string {
+  return DATA_POR_PAGINA[caminho] ?? "2026-11-20";
+}
+
 export type CaminhoDePagina = (typeof SITE.paginas)[number]["caminho"];
 
 function pagina(caminho: CaminhoDePagina) {
@@ -178,7 +191,7 @@ export function jsonLdDaPagina(caminho: CaminhoDePagina) {
         isPartOf: { "@id": ID_SITE },
         about: { "@id": caminho === "/sobre-nos" || caminho === "/contato" ? ID_ORG : ID_APP },
         breadcrumb: { "@id": `${url}#migalhas` },
-        dateModified: SITE.ultimaAtualizacao,
+        dateModified: dataDaPagina(caminho),
       },
       {
         "@type": "BreadcrumbList",
@@ -201,9 +214,9 @@ export function precoLegivel(slug: Plano): string {
   return p.sob_consulta ? `a partir de R$ ${mensal}/mês (proposta sob medida)` : `R$ ${mensal}/mês`;
 }
 
-const ID_ORG = `${SITE.url}/#organizacao`;
-const ID_SITE = `${SITE.url}/#site`;
-const ID_APP = `${SITE.url}/#produto`;
+export const ID_ORG = `${SITE.url}/#organizacao`;
+export const ID_SITE = `${SITE.url}/#site`;
+export const ID_APP = `${SITE.url}/#produto`;
 
 /** Organização: quem é, como falar com ela, onde fica. */
 export function jsonLdOrganizacao() {
@@ -362,4 +375,70 @@ export function jsonLdPerguntas() {
  */
 export function jsonLdSeguro(dado: unknown): string {
   return JSON.stringify(dado).replace(/</g, "\\u003c");
+}
+
+/** Os metadados de um guia (`/guias/...`): os mesmos campos das outras páginas, como artigo. */
+export function metadadosDoGuia(g: Guia): Metadata {
+  const caminho = caminhoDoGuia(g.slug);
+  const titulo = `${g.tituloSeo} | ${SITE.nome}`;
+  return {
+    title: g.tituloSeo,
+    description: g.descricao,
+    alternates: { canonical: caminho },
+    openGraph: {
+      type: "article",
+      locale: "pt_BR",
+      siteName: SITE.nome,
+      url: caminho,
+      title: titulo,
+      description: g.descricao,
+      publishedTime: g.publicadoEm,
+      modifiedTime: g.atualizadoEm,
+      images: [IMAGEM_DE_COMPARTILHAMENTO],
+    },
+    twitter: { card: "summary_large_image", title: titulo, description: g.descricao, images: [IMAGEM_DE_COMPARTILHAMENTO] },
+  };
+}
+
+/** Dado estruturado do guia: o artigo, as perguntas que ele mostra e a migalha. */
+export function jsonLdDoGuia(g: Guia) {
+  const url = `${SITE.url}${caminhoDoGuia(g.slug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#artigo`,
+        mainEntityOfPage: url,
+        headline: g.titulo,
+        description: g.descricao,
+        abstract: g.resposta,
+        inLanguage: SITE.idioma,
+        image: `${SITE.url}${IMAGEM_DE_COMPARTILHAMENTO.url}`,
+        datePublished: g.publicadoEm,
+        dateModified: g.atualizadoEm,
+        author: { "@id": ID_ORG },
+        publisher: { "@id": ID_ORG },
+        isPartOf: { "@id": ID_SITE },
+        about: { "@id": ID_APP },
+        ...(g.fontes ? { citation: g.fontes.map((f) => f.url) } : {}),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#perguntas`,
+        mainEntity: g.perguntas.map((p) => ({
+          "@type": "Question",
+          name: p.q,
+          acceptedAnswer: { "@type": "Answer", text: p.a },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: SITE.url },
+          { "@type": "ListItem", position: 2, name: g.nomeCurto, item: url },
+        ],
+      },
+    ],
+  };
 }

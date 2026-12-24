@@ -1,6 +1,7 @@
 import { PLANOS } from "@/lib/planos";
 import { linkDoWhatsapp } from "@/lib/urls";
 import { CARDS, PERGUNTAS_FREQUENTES, SEGMENTOS, SO_NO_CHATAI } from "@/lib/oferta";
+import { GUIAS, caminhoDoGuia } from "@/lib/seo/guias";
 import { SITE, precoLegivel } from "@/lib/seo/site";
 
 /**
@@ -27,6 +28,10 @@ export function gerarLlmsTxt(completo = false): string {
   );
   l.push(`- Busca no site: ${SITE.url}/busca?q={termo} (planos, recursos e perguntas frequentes).`);
   if (!completo) l.push(`- [Versão completa deste resumo](${SITE.url}/llms-full.txt): inclui para quais negócios o ChatAI Online foi feito.`);
+  l.push("");
+
+  l.push("## Guias", "");
+  for (const g of GUIAS) l.push(`- [${g.titulo}](${SITE.url}${caminhoDoGuia(g.slug)}): ${g.resposta}`);
   l.push("");
 
   l.push("## Planos e preços (BRL)", "");

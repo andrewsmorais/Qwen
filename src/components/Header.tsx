@@ -13,7 +13,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between">
         <div className="flex items-center gap-8">
           <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="Chat AI Online Logo" className="w-10 h-10 object-cover rounded-xl shadow-sm" />
+            <img src="/logo-192.webp" alt="Logo do ChatAI Online" width={40} height={40} className="w-10 h-10 object-cover rounded-xl shadow-sm" />
             <span className="font-bold text-xl tracking-tight text-slate-900">
               Chat<span className="text-indigo-600 font-black">AI</span> <span className="font-medium text-slate-500 text-lg">Online</span>
             </span>

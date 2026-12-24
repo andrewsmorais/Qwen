@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AssinaturaExpiradaPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center border border-slate-100">
         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 text-red-600">
           <AlertCircle className="w-8 h-8" />
@@ -41,6 +41,6 @@ export default function AssinaturaExpiradaPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

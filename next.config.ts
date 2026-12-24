@@ -28,7 +28,17 @@ const nextConfig: NextConfig = {
   // assistentes de IA reconhecem como a página da empresa). O antigo continua
   // valendo e leva ao novo, para nenhum link já publicado quebrar.
   async redirects() {
-    return [{ source: "/sobre", destination: "/sobre-nos", permanent: true }];
+    return [
+      { source: "/sobre", destination: "/sobre-nos", permanent: true },
+      // Um endereço só para o Google: www leva ao endereço sem www. As rotas de
+      // /api ficam FORA: o aviso de pagamento do Asaas não segue redirecionamento.
+      {
+        source: "/:caminho((?!api(?:/|$)).*)",
+        has: [{ type: "host", value: "www.chataionline.io" }],
+        destination: "https://chataionline.io/:caminho",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
