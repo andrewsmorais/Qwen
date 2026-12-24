@@ -58,6 +58,8 @@ export function CheckoutModal({
   const [isSuccess, setIsSuccess] = useState(false);
   /** O teste grátis é um por empresa e só no cartão: sem ele, a primeira cobrança vence hoje. */
   const [comTeste, setComTeste] = useState(true);
+  /** O servidor disse que este cartão/documento já usou o teste: falta o "sim" para cobrar hoje. */
+  const [cobrarHoje, setCobrarHoje] = useState(false);
   const {
     ligado: captchaLigado,
     definirCaixa,
@@ -302,6 +304,7 @@ export function CheckoutModal({
               : customerForm.password || undefined,
             billing_type: method,
             card,
+            aceita_cobranca_hoje: cobrarHoje || undefined,
             installment_count: cardForm.installments,
           }),
         });
@@ -333,6 +336,10 @@ export function CheckoutModal({
       );
 
       const payData = await payRes.json();
+      if (payData.code === "sem_teste") {
+        setCobrarHoje(true); // o aviso amarelo e o botão novo pedem a confirmação
+        return;
+      }
       if (!payRes.ok || (!payData.success && !payData.ok)) {
         throw new Error(payData.error || "Erro ao processar assinatura");
       }
@@ -365,10 +372,11 @@ export function CheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative scrollbar-hide">
+    <div className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white text-slate-900 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative scrollbar-hide">
         <button
           onClick={onClose}
+          aria-label="Fechar"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
         >
           <X className="w-6 h-6" />
@@ -423,8 +431,8 @@ export function CheckoutModal({
             )}
             <p className="mb-6 text-xs text-slate-500">
               O teste grátis é um por empresa (CPF/CNPJ) e só no cartão de
-              crédito. No Pix ou boleto, e para quem já contratou, a primeira
-              cobrança vence no ato.
+              crédito, uma vez por cartão. No Pix ou boleto, e para quem já
+              contratou, a primeira cobrança vence no ato.
             </p>
 
             {/* FORMULÁRIO COMPLETO */}
@@ -439,9 +447,9 @@ export function CheckoutModal({
                   aria-live="polite"
                 >
                   {selecao
-                    ? method === "CREDIT_CARD"
+                    ? method === "CREDIT_CARD" && !cobrarHoje
                       ? `Plano ${selecao.plano.name}: ${moeda.format(selecao.value)} por ${nomeDoCiclo[billingCycle]}, após os 7 dias grátis.`
-                      : `Plano ${selecao.plano.name}: ${moeda.format(selecao.value)} por ${nomeDoCiclo[billingCycle]}, com a primeira cobrança hoje (o teste grátis é só no cartão).`
+                      : `Plano ${selecao.plano.name}: ${moeda.format(selecao.value)} por ${nomeDoCiclo[billingCycle]}, com a primeira cobrança hoje${method === "CREDIT_CARD" ? "" : " (o teste grátis é só no cartão)"}.`
                     : "Não foi possível conferir o plano escolhido."}
                 </p>
               </div>
@@ -498,12 +506,13 @@ export function CheckoutModal({
                         required
                         maxLength={32}
                         value={customerForm.cpfCnpj}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          setCobrarHoje(false);
                           setCustomerForm({
                             ...customerForm,
                             cpfCnpj: e.target.value,
-                          })
-                        }
+                          });
+                        }}
                         className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:border-indigo-500 transition-all"
                       />
                     </div>
@@ -669,15 +678,28 @@ export function CheckoutModal({
                 </div>
 
                 {/* INFO DE AGENDAMENTO (IMPORTANTE PARA O TRIAL) */}
-                {method === "CREDIT_CARD" && selecao && (
+                {method === "CREDIT_CARD" && cobrarHoje && selecao && (
+                  <div
+                    role="alert"
+                    className="bg-amber-50 border border-amber-200 text-amber-800 text-sm p-4 rounded-xl mb-6"
+                  >
+                    <strong>Este cartão, CPF/CNPJ ou empresa já usou o teste
+                    grátis.</strong>{" "}
+                    Nada foi cobrado até agora. Se você continuar, a primeira
+                    cobrança de {moeda.format(selecao.value)} por{" "}
+                    {nomeDoCiclo[billingCycle]} será feita{" "}
+                    <strong>hoje</strong> neste cartão.
+                  </div>
+                )}
+                {method === "CREDIT_CARD" && !cobrarHoje && selecao && (
                   <div className="bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm p-4 rounded-xl mb-6">
                     <strong>Aviso importante:</strong> Seu cartão{" "}
                     <strong>NÃO</strong> será cobrado hoje. A cobrança de{" "}
                     {moeda.format(selecao.value)} por{" "}
                     {nomeDoCiclo[billingCycle]} ocorrerá apenas após o fim do
-                    seu período de teste grátis (7 dias), se este CPF/CNPJ ainda
-                    não usou o teste. Você pode cancelar a qualquer momento
-                    antes disso.
+                    seu período de teste grátis (7 dias). Você pode cancelar a
+                    qualquer momento antes disso. Se este cartão ou CPF/CNPJ já
+                    tiver usado o teste, avisamos antes de cobrar.
                   </div>
                 )}
                 {(method === "PIX" || method === "BOLETO") && selecao && (
@@ -704,9 +726,10 @@ export function CheckoutModal({
                         type="text"
                         placeholder="0000 0000 0000 0000"
                         value={cardForm.number}
-                        onChange={(e) =>
-                          setCardForm({ ...cardForm, number: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setCobrarHoje(false);
+                          setCardForm({ ...cardForm, number: e.target.value });
+                        }}
                         className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:border-indigo-500 transition-all"
                       />
                     </div>
@@ -767,7 +790,7 @@ export function CheckoutModal({
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                 {loading
                   ? "Processando e validando..."
-                  : method === "CREDIT_CARD"
+                  : method === "CREDIT_CARD" && !cobrarHoje
                     ? "Começar 7 dias grátis"
                     : "Contratar e pagar agora"}
               </button>

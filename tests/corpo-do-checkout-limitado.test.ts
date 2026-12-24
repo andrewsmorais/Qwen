@@ -100,7 +100,7 @@ describe("o checkout não guarda corpo sem teto", () => {
           billing_type: "PIX",
           customer_name: "Ana",
           customer_email: "ana@exemplo.com",
-          customer_cpf_cnpj: "12345678901",
+          customer_cpf_cnpj: "12345678909",
           password: "senha-boa-123",
           company_name: "x".repeat(5_000),
         }),

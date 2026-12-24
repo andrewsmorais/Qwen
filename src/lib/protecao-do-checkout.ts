@@ -67,6 +67,24 @@ export function esquecerBatidas(): void {
   batidas.clear();
 }
 
+/**
+ * A chave do limite. Em IPv6 cada casa recebe um bloco /64 inteiro (bilhões de
+ * endereços): contar por endereço deixava trocar de IP a cada tentativa. Conta
+ * o bloco. IPv4 (inclusive o embutido em IPv6) segue contando o endereço.
+ */
+export function chaveDaOrigem(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
+  const [antes, depois] = ip.toLowerCase().split("%")[0]!.split("::");
+  const a = antes ? antes.split(":") : [];
+  const d = depois ? depois.split(":") : [];
+  const grupos =
+    depois === undefined
+      ? a
+      : [...a, ...Array(Math.max(0, 8 - a.length - d.length)).fill("0"), ...d];
+  return `${grupos.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 export function limitarPorOrigem(
   req: NextRequest,
   rota: keyof typeof LIMITES,
@@ -74,7 +92,7 @@ export function limitarPorOrigem(
 ): NextResponse | null {
   const ip = origemDoCartao(req, ambiente);
   const ok = ip
-    ? cabeNaJanela(`${rota}:${ip}`, LIMITES[rota])
+    ? cabeNaJanela(`${rota}:${chaveDaOrigem(ip)}`, LIMITES[rota])
     : cabeNaJanela(`${rota}:global`, BALDE_GLOBAL);
   if (ok) return null;
   return NextResponse.json(

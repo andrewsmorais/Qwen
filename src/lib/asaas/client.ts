@@ -225,7 +225,25 @@ export async function createSubscription(params: {
   }>(res);
 }
 
+/**
+ * Todas as assinaturas que o Asaas tem desta organização, inclusive as já
+ * removidas. É por aqui que uma tentativa que o Asaas criou mas a página não
+ * conseguiu gravar (resposta perdida) aparece, antes de criar outra por cima.
+ */
+export async function assinaturasDaOrganizacao(organizationId: string) {
+  const res = await fetch(
+    `${ASAAS_BASE_URL}/v3/subscriptions?externalReference=${encodeURIComponent(organizationId)}&includeDeleted=true&limit=100`,
+    { headers: getHeaders() },
+  );
+  const r = await handleResponse<{
+    data: Array<{ id: string; status?: string; deleted?: boolean }>;
+  }>(res);
+  if (!Array.isArray(r.data)) throw new Error("Lista de assinaturas ilegível.");
+  return r.data;
+}
+
 export async function deleteSubscription(id: string) {
+  if (!/^sub_[A-Za-z0-9_]+$/.test(id)) throw new Error("Assinatura inválida.");
   const res = await fetch(`${ASAAS_BASE_URL}/v3/subscriptions/${id}`, {
     method: "DELETE",
     headers: getHeaders(),

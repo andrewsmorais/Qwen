@@ -9,6 +9,10 @@
  *   - `canceled` com o período já terminado (ou sem período);
  *   - `suspended` SEM assinatura no Asaas, parada há mais de 10 minutos
  *     (tentativa que falhou; 10 minutos separa de uma aba ainda em andamento).
+ *   - `suspended`, `past_due` ou `pending` com `canceled_at`: a recorrência já
+ *     foi encerrada no Asaas (reembolso, ou cancelamento pelo CRM com fatura em
+ *     aberto). Não há o que cobrar em dobro, e sem isto a pessoa nunca mais
+ *     conseguia voltar.
  * Não recontrata:
  *   - `past_due`: o Asaas segue cobrando — assinatura nova cobraria em dobro;
  *     o caminho é pagar a fatura em aberto (botão no CRM);
@@ -19,6 +23,7 @@ export type AssinaturaAnterior = {
   current_period_end: string | null;
   asaas_subscription_id: string | null;
   updated_at: string | null;
+  canceled_at?: string | null;
 };
 
 export type VereditoDeRecontratacao =
@@ -35,6 +40,11 @@ export function podeRecontratar(
   agora: Date,
 ): VereditoDeRecontratacao {
   const fim = a.current_period_end ? Date.parse(a.current_period_end) : NaN;
+  if (
+    a.canceled_at &&
+    ["suspended", "past_due", "pending"].includes(a.status ?? "")
+  )
+    return { pode: true };
   if (a.status === "past_due") return { pode: false, motivo: "em_atraso" };
   if (a.status === "canceled") {
     return Number.isNaN(fim) || fim <= agora.getTime()

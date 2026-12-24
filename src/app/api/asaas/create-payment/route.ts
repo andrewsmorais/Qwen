@@ -2,14 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { LIMPA_TROCA } from "@/lib/troca-de-plano";
 import { createSupabaseAdmin } from "@/lib/supabase";
 import {
+  assinaturasDaOrganizacao,
   clienteDaOrganizacao,
   createSubscription,
   deleteCustomer,
+  deleteSubscription,
   getSubscriptionPayments,
   getPixQrCode,
   tokenizeCreditCard,
 } from "@/lib/asaas/client";
 import { lerCartao } from "@/lib/asaas/cartao";
+import { documentoValido } from "@/lib/documento";
 import crypto from "crypto";
 import { selecionarPlano } from "@/lib/planos";
 import { origemDoCartao } from "@/lib/asaas/origem-cartao";
@@ -178,9 +181,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (cleanCpfCnpj.length !== 11 && cleanCpfCnpj.length !== 14) {
+    if (!documentoValido(cleanCpfCnpj)) {
       return NextResponse.json(
-        { error: "CPF ou CNPJ inválido" },
+        { error: "CPF ou CNPJ inválido. Confira os números digitados." },
         { status: 400 },
       );
     }
@@ -223,6 +226,45 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     }
+
+    // COBRANÇA HOJE SÓ COM O "SIM" DE QUEM PAGA. A tela oferece 7 dias grátis no
+    // cartão; quem não tem direito a eles (documento, cartão ou empresa que já
+    // usou) era cobrado na hora, depois de ler "seu cartão NÃO será cobrado
+    // hoje". Agora o servidor avisa ANTES de criar qualquer coisa, e só segue
+    // quando a pessoa confirma (`aceita_cobranca_hoje`).
+    const aceitaCobrancaHoje = body.aceita_cobranca_hoje === true;
+    const respostaSemTeste = () =>
+      NextResponse.json(
+        {
+          error:
+            "O teste grátis já foi usado com este cartão, CPF/CNPJ ou empresa. Para continuar, confirme a primeira cobrança hoje.",
+          code: "sem_teste",
+        },
+        { status: 409 },
+      );
+    const avisarSemTeste = async (
+      orgId: string | null,
+      recontratacao: boolean,
+    ): Promise<NextResponse | null> => {
+      if (!cartao || aceitaCobrancaHoje) return null;
+      if (recontratacao) return respostaSemTeste();
+      let doDocumento = supabase
+        .from("organizations")
+        .select("id, subscriptions!inner(asaas_subscription_id)")
+        .eq("cnpj", cleanCpfCnpj)
+        .not("subscriptions.asaas_subscription_id", "is", null);
+      if (orgId) doDocumento = doDocumento.neq("id", orgId);
+      const { data: outras } = await doDocumento.limit(1);
+      if (outras?.length) return respostaSemTeste();
+      const segredo = segredoDaImpressao();
+      if (!segredo) return null; // a conferência de verdade, abaixo, recusa
+      const { data: usado } = await supabase
+        .from("cartoes_que_usaram_teste")
+        .select("impressao")
+        .eq("impressao", impressaoDoCartao(cartao.number, segredo))
+        .maybeSingle();
+      return usado ? respostaSemTeste() : null;
+    };
 
     // Conta e organização que ESTE pedido criou (caso 2). Se o cartão for
     // recusado, saem junto, com o cliente do Asaas que nasceu para elas
@@ -292,6 +334,13 @@ export async function POST(req: NextRequest) {
       status: string | null;
       updated_at: string | null;
     } | null = null;
+    // Já teve assinatura DE VERDADE nesta empresa? Uma tentativa que falhou no
+    // meio não conta: contava, e quem tentava de novo perdia os 7 dias.
+    let jaTeveAssinatura = false;
+    // Assinaturas vivas no Asaas que a linha local não conhece (a resposta se
+    // perdeu). Encerradas depois da reserva, antes de criar a nova: sem isto,
+    // as duas cobravam o mesmo cliente todo mês.
+    let orfas: string[] = [];
 
     // 2. Verificação de Identidade e Isolamento de Organização (Correção P0 + Ajuste 1)
     if (targetOrgId) {
@@ -353,7 +402,7 @@ export async function POST(req: NextRequest) {
       const { data: anterior, error: anteriorError } = await supabase
         .from("subscriptions")
         .select(
-          "id, status, current_period_end, asaas_subscription_id, updated_at",
+          "id, status, current_period_end, asaas_subscription_id, updated_at, canceled_at",
         )
         .eq("organization_id", targetOrgId)
         .limit(1)
@@ -371,7 +420,9 @@ export async function POST(req: NextRequest) {
               error:
                 veredito.motivo === "em_atraso"
                   ? 'Sua assinatura está com uma cobrança em aberto. Pague pelo botão "Pagar a fatura em aberto" no CRM (Plano e cobrança); uma segunda cobrança não foi criada.'
-                  : "Sua organização já possui uma assinatura. Gerencie-a em Plano e cobrança; uma segunda cobrança não foi criada.",
+                  : veredito.motivo === "tentativa_em_andamento"
+                    ? "Já existe uma tentativa de contratação em andamento. Aguarde 10 minutos e tente de novo; nenhuma segunda cobrança foi criada."
+                    : "Sua organização já possui uma assinatura. Gerencie-a em Plano e cobrança; uma segunda cobrança não foi criada.",
               code: veredito.motivo,
             },
             { status: 409 },
@@ -384,7 +435,50 @@ export async function POST(req: NextRequest) {
           status: anterior.status,
           updated_at: anterior.updated_at,
         };
+        let noAsaas: Awaited<ReturnType<typeof assinaturasDaOrganizacao>>;
+        try {
+          noAsaas = await assinaturasDaOrganizacao(targetOrgId);
+          const vivas = noAsaas.filter(
+            (s) => !s.deleted && s.status === "ACTIVE",
+          );
+          orfas = vivas.map((s) => s.id);
+          jaTeveAssinatura =
+            anterior.status === "canceled" ||
+            Boolean(anterior.canceled_at) ||
+            Boolean(anterior.asaas_subscription_id) ||
+            noAsaas.length > vivas.length;
+          // Tentativa que se perdeu mas FOI PAGA: criar outra cobraria de novo.
+          if (!anterior.asaas_subscription_id && !jaTeveAssinatura)
+            for (const id of orfas) {
+              const { data: cobrancas } = await getSubscriptionPayments(id);
+              if (
+                cobrancas?.some((c) =>
+                  ["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"].includes(
+                    c.status,
+                  ),
+                )
+              )
+                return NextResponse.json(
+                  {
+                    error:
+                      "Encontramos um pagamento seu já confirmado que ainda não foi ligado à conta. Não pague de novo: fale com o suporte para liberarmos o acesso.",
+                    code: "pagamento_sem_vinculo",
+                  },
+                  { status: 409 },
+                );
+            }
+        } catch {
+          return NextResponse.json(
+            {
+              error:
+                "Não foi possível conferir suas contratações anteriores. Nenhuma cobrança foi criada. Tente de novo em instantes.",
+            },
+            { status: 503 },
+          );
+        }
       }
+      const semTeste = await avisarSemTeste(targetOrgId, jaTeveAssinatura);
+      if (semTeste) return semTeste;
     } else {
       // Caso 2: Onboarding self-service de novo cliente.
       // Requer cadastro de identidade (Supabase Auth) e criação controlada de organização.
@@ -398,6 +492,9 @@ export async function POST(req: NextRequest) {
           { status: 400 },
         );
       }
+
+      const semTeste = await avisarSemTeste(null, false);
+      if (semTeste) return semTeste;
 
       // Tenta criar usuário no Supabase Auth
       const { data: authData, error: createAuthError } =
@@ -541,7 +638,9 @@ export async function POST(req: NextRequest) {
     if (existingAsaasCust?.asaas_customer_id) {
       asaasCustomerId = existingAsaasCust.asaas_customer_id;
     } else {
-      const customer = await clienteDaOrganizacao({
+      let customer: Awaited<ReturnType<typeof clienteDaOrganizacao>>;
+      try {
+        customer = await clienteDaOrganizacao({
         name: customerName,
         email: customerEmail,
         cpfCnpj: cleanCpfCnpj,
@@ -550,7 +649,19 @@ export async function POST(req: NextRequest) {
           (customerObj.postalCode || "").replace(/\D/g, "") || undefined,
         addressNumber: customerObj.addressNumber || undefined,
         externalReference: targetOrgId!,
-      });
+        });
+      } catch {
+        // O Asaas recusou o cadastro (ou caiu): a conta que nasceu neste pedido
+        // sai junto, senão a próxima tentativa esbarra em "e-mail já cadastrado".
+        if (desfazerContaNova) await desfazerContaNova().catch(() => undefined);
+        return NextResponse.json(
+          {
+            error:
+              "Não foi possível criar seu cadastro de cobrança. Confira nome, e-mail, CPF/CNPJ e celular e tente de novo. Nenhuma cobrança foi criada.",
+          },
+          { status: 502 },
+        );
+      }
       asaasCustomerId = customer.id;
       clienteDoAsaasNovo = true;
 
@@ -704,6 +815,20 @@ export async function POST(req: NextRequest) {
         { status: reservaError.code === "23505" ? 409 : 503 },
       );
 
+    // A reserva é nossa: ninguém mais contrata por esta empresa agora. Encerra
+    // as assinaturas perdidas ANTES de criar a nova.
+    try {
+      for (const id of orfas) await deleteSubscription(id);
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            "Não foi possível encerrar uma contratação anterior. Nenhuma cobrança nova foi criada. Aguarde 10 minutos e tente de novo.",
+        },
+        { status: 503 },
+      );
+    }
+
     // 5. Criação de Assinatura no Asaas. Teste de 7 dias: UM por empresa e SÓ
     // no cartão (`lib/teste-gratis.ts`). Pix, boleto, recontratação ou documento
     // que já contratou em outra organização pagam a primeira cobrança no ato.
@@ -723,7 +848,7 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     const historico = {
-      recontratacao: Boolean(recontratar),
+      recontratacao: jaTeveAssinatura,
       outrasComAssinatura: mesmasEmpresas?.length ?? 0,
       formaDePagamento: billingType,
     };
@@ -765,6 +890,8 @@ export async function POST(req: NextRequest) {
         );
     }
     const comTeste = temDireitoAoTeste({ ...historico, cartaoJaUsouTeste });
+    // Só na corrida (o cartão gastou o teste em outra compra neste instante).
+    if (cartao && !comTeste && !aceitaCobrancaHoje) return respostaSemTeste();
     const nextDueDate = primeiraCobranca(comTeste, now);
 
     const subParams: Parameters<typeof createSubscription>[0] = {

@@ -22,6 +22,8 @@ const m = vi.hoisted(() => ({
   deleteUser: vi.fn(async () => ({ data: null, error: null })),
   deleteCustomer: vi.fn(async () => ({ deleted: true })),
   deletes: [] as { table: string; filters: [string, unknown][] }[],
+  noAsaas: vi.fn(),
+  deleteSubscription: vi.fn(),
   customer: vi.fn(),
   tokenize: vi.fn(),
   payments: vi.fn(),
@@ -37,6 +39,8 @@ vi.mock("@/lib/asaas/client", () => ({
   clienteDaOrganizacao: m.customer,
   tokenizeCreditCard: m.tokenize,
   deleteCustomer: m.deleteCustomer,
+  assinaturasDaOrganizacao: m.noAsaas,
+  deleteSubscription: m.deleteSubscription,
   getSubscriptionPayments: m.payments,
   getPixQrCode: m.pix,
 }));
@@ -125,6 +129,10 @@ vi.mock("@/lib/supabase", () => ({
           );
         if (table === "subscriptions")
           return finish(structuredClone(m.subscription));
+        if (table === "cartoes_que_usaram_teste") {
+          const imp = filters.find(([k]) => k === "impressao")?.[1];
+          return finish(m.cartoes.has(String(imp)) ? { impressao: imp } : null);
+        }
         return finish(null);
       };
       const q = {
@@ -188,7 +196,7 @@ const body = {
   customer: {
     name: "Cliente Teste",
     email: "cliente@example.com",
-    cpfCnpj: "12345678901",
+    cpfCnpj: "12345678909",
   },
 };
 /** O teste grátis é só no cartão (19/11/2026, achado 12). */
@@ -228,6 +236,8 @@ beforeEach(() => {
     price_yearly: 143904,
   };
   m.criar.mockResolvedValue({ id: "sub_teste" });
+  m.noAsaas.mockResolvedValue([]);
+  m.deleteSubscription.mockResolvedValue({ deleted: true });
   m.tokenize.mockResolvedValue({ creditCardToken: "token-ficticio" });
   m.customer.mockResolvedValue({ id: "cus_teste" });
   m.payments.mockResolvedValue({ data: [] });
@@ -444,6 +454,7 @@ describe("um cartão, um teste grátis (03/12/2026)", () => {
     m.customerRecord = null;
     const outroDocumento = {
       ...cartao,
+      aceita_cobranca_hoje: true,
       customer: { ...cartao.customer, cpfCnpj: "98765432100" },
     };
     const res = await checkout(request(outroDocumento));
@@ -470,7 +481,8 @@ describe("um cartão, um teste grátis (03/12/2026)", () => {
 
   it("documento que já usou: o cartão nem é gravado", async () => {
     m.outrasEmpresas = [{ id: "outra-org" }];
-    expect((await checkout(request(cartao))).status).toBe(200);
+    const aceito = { ...cartao, aceita_cobranca_hoje: true };
+    expect((await checkout(request(aceito))).status).toBe(200);
     expect(m.inserts.some((i) => i.table === "cartoes_que_usaram_teste")).toBe(false);
   });
 
@@ -508,7 +520,7 @@ describe("cliente do Asaas é da organização, e o cartão é salvo nele (03/12
     expect((await checkout(request(body))).status).toBe(200);
     expect(m.customer).toHaveBeenCalledTimes(1);
     expect(m.customer).toHaveBeenCalledWith(
-      expect.objectContaining({ externalReference: ORG, cpfCnpj: "12345678901" }),
+      expect.objectContaining({ externalReference: ORG, cpfCnpj: "12345678909" }),
     );
   });
   it("o cartão é salvo no MESMO cliente que recebe a assinatura, e o token vai para ela", async () => {
@@ -754,5 +766,154 @@ describe("webhook autenticado preserva o plano e acompanha a cobrança", () => {
     m.zeroUpdatedRows = true;
     expect((await send("PAYMENT_RECEIVED")).status).toBe(503);
     expect(m.subscription!.status).toBe("trialing");
+  });
+});
+
+describe("segunda auditoria do checkout (24/12/2026)", () => {
+  const em7 = () =>
+    new Date(Date.now() + 7 * 86_400_000).toISOString().split("T")[0];
+  const semOrg = () => {
+    const { organization_id: _org, ...resto } = cartao;
+    void _org;
+    return { ...resto, password: "senha-forte-123" };
+  };
+  /** Reserva de uma tentativa que caiu no meio, há 20 minutos. */
+  const presa = () => ({
+    id: "linha",
+    organization_id: ORG,
+    status: "suspended",
+    asaas_subscription_id: null,
+    current_period_end: null,
+    canceled_at: null,
+    updated_at: new Date(Date.now() - 20 * 60_000).toISOString(),
+  });
+
+  it("cartão que já usou o teste: avisa ANTES, sem criar nem cobrar nada", async () => {
+    expect((await checkout(request(cartao))).status).toBe(200);
+    m.criar.mockClear();
+    m.customer.mockClear();
+    m.tokenize.mockClear();
+    m.inserts = [];
+    const res = await checkout(
+      request({
+        ...semOrg(),
+        customer: { ...cartao.customer, cpfCnpj: "98765432100" },
+      }, {}),
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "sem_teste" });
+    expect(m.createUser).not.toHaveBeenCalled();
+    expect(m.customer).not.toHaveBeenCalled();
+    expect(m.tokenize).not.toHaveBeenCalled();
+    expect(m.criar).not.toHaveBeenCalled();
+    expect(m.inserts).toEqual([]);
+  });
+
+  it("documento que já contratou: também avisa antes no cartão", async () => {
+    m.outrasEmpresas = [{ id: "outra-org" }];
+    const res = await checkout(request(cartao));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "sem_teste" });
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+
+  it("tentativa que falhou no meio não gasta o teste: a segunda ganha os 7 dias", async () => {
+    m.subscription = presa();
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.criar).toHaveBeenCalledWith(
+      expect.objectContaining({ nextDueDate: em7() }),
+    );
+  });
+
+  it("assinatura perdida no Asaas é encerrada ANTES de criar outra (sem cobrança dupla)", async () => {
+    m.subscription = presa();
+    m.noAsaas.mockResolvedValue([{ id: "sub_perdida", status: "ACTIVE" }]);
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.deleteSubscription).toHaveBeenCalledWith("sub_perdida");
+    expect(m.deleteSubscription.mock.invocationCallOrder[0]).toBeLessThan(
+      m.criar.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("assinatura perdida que JÁ FOI PAGA: não apaga nem cobra de novo", async () => {
+    m.subscription = presa();
+    m.noAsaas.mockResolvedValue([{ id: "sub_paga", status: "ACTIVE" }]);
+    m.payments.mockResolvedValue({ data: [{ id: "pay_1", status: "CONFIRMED" }] });
+    const res = await checkout(request(cartao));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "pagamento_sem_vinculo" });
+    expect(m.deleteSubscription).not.toHaveBeenCalled();
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+
+  it("outra aba ganhou a reserva: não encerra assinatura nenhuma", async () => {
+    m.subscription = presa();
+    m.noAsaas.mockResolvedValue([{ id: "sub_da_outra_aba", status: "ACTIVE" }]);
+    m.zeroUpdatedRows = true;
+    expect((await checkout(request(cartao))).status).toBe(409);
+    expect(m.deleteSubscription).not.toHaveBeenCalled();
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+
+  it("não deu para encerrar ou conferir a anterior: não cria outra", async () => {
+    m.subscription = presa();
+    m.noAsaas.mockResolvedValue([{ id: "sub_perdida", status: "ACTIVE" }]);
+    m.deleteSubscription.mockRejectedValueOnce(new Error("fora"));
+    expect((await checkout(request(cartao))).status).toBe(503);
+    m.subscription = presa();
+    m.noAsaas.mockRejectedValueOnce(new Error("fora"));
+    expect((await checkout(request(cartao))).status).toBe(503);
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+
+  it("CPF com dígito errado é recusado antes de criar a conta", async () => {
+    const res = await checkout(
+      request({ ...semOrg(), customer: { ...cartao.customer, cpfCnpj: "12345678900" } }, {}),
+    );
+    expect(res.status).toBe(400);
+    expect(m.createUser).not.toHaveBeenCalled();
+  });
+
+  it("o Asaas recusou o cadastro: a conta nova sai junto", async () => {
+    m.createUser.mockResolvedValue({ data: { user: { id: "usuario-novo" } }, error: null });
+    m.customer.mockRejectedValueOnce(new Error("telefone inválido"));
+    expect((await checkout(request(semOrg(), {}))).status).toBe(502);
+    expect(m.deleteUser).toHaveBeenCalledWith("usuario-novo");
+    expect(m.deletes.map((d) => d.table)).toContain("organizations");
+  });
+
+  const aviso = (nome: string, assinatura: string) =>
+    webhook(
+      request(
+        {
+          event: nome,
+          payment: {
+            subscription: assinatura,
+            id: "pay_teste",
+            dueDate: "2026-12-24",
+            externalReference: ORG,
+          },
+        },
+        { "asaas-access-token": secret },
+      ),
+    );
+
+  it("reembolso encerra a recorrência no Asaas; já cancelada, não tenta de novo", async () => {
+    m.subscription = {
+      id: "contrato",
+      organization_id: ORG,
+      asaas_subscription_id: "sub_teste",
+      billing_cycle: "monthly",
+      status: "active",
+      current_period_start: "2026-12-24T00:00:00.000Z",
+      current_period_end: "2027-01-24T00:00:00.000Z",
+      canceled_at: null,
+      updated_at: "2026-12-24T00:00:00Z",
+    };
+    expect((await aviso("PAYMENT_REFUNDED", "sub_teste")).status).toBe(200);
+    expect(m.deleteSubscription).toHaveBeenCalledExactlyOnceWith("sub_teste");
+    m.subscription.canceled_at = "2026-12-24T01:00:00Z";
+    expect((await aviso("PAYMENT_REFUNDED", "sub_teste")).status).toBe(200);
+    expect(m.deleteSubscription).toHaveBeenCalledTimes(1);
   });
 });

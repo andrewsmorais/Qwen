@@ -12,12 +12,8 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* A página é só clara. O tema escuro do modelo do Next deixava a letra digitada
+   nos campos quase branca, sobre branco, em celular no modo escuro. */
 
 body {
   background: var(--background);

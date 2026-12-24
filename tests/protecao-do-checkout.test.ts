@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   cabeNaJanela,
+  chaveDaOrigem,
   esquecerBatidas,
   exigirHumano,
   limitarPorOrigem,
@@ -105,4 +106,25 @@ describe("um teste grátis por empresa, e só no cartão", () => {
     expect(primeiraCobranca(true, agora)).toBe("2026-11-18");
     expect(primeiraCobranca(false, agora)).toBe("2026-11-11");
   });
+});
+
+describe("IPv6 conta pelo bloco da casa, não pelo endereço (24/12/2026)", () => {
+  it("trocar o final do IPv6 não zera o limite", () => {
+    for (let i = 1; i <= 5; i++)
+      expect(
+        limitarPorOrigem(pedido(`2804:14c:1:2::${i}`), "create-payment", ambiente),
+      ).toBeNull();
+    expect(
+      limitarPorOrigem(pedido("2804:14c:1:2:aaaa::9"), "create-payment", ambiente)?.status,
+    ).toBe(429);
+    expect(
+      limitarPorOrigem(pedido("2804:14c:1:3::1"), "create-payment", ambiente),
+    ).toBeNull();
+  });
+  it.each([
+    ["1.2.3.4", "1.2.3.4"],
+    ["::ffff:1.2.3.4", "1.2.3.4"],
+    ["2804:014C:0001:0002:0:0:0:1", "2804:14c:1:2::/64"],
+    ["::1", "0:0:0:0::/64"],
+  ])("%s vira %s", (ip, chave) => expect(chaveDaOrigem(ip)).toBe(chave));
 });
