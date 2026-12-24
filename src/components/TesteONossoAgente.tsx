@@ -19,6 +19,7 @@ export function TesteONossoAgente() {
             alt="Agente de IA do ChatAI Online"
             width={88}
             height={88}
+            loading="lazy"
             className="h-[88px] w-[88px] rounded-full border-2 border-[#7c4dff] bg-white object-cover"
           />
           <span

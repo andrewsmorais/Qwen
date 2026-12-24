@@ -10,7 +10,7 @@ export default function CookiesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(jsonLdDaPagina('/cookies')) }} />
       <Header />
-    <div className="min-h-screen pt-24 bg-white text-slate-700 py-16 px-6 font-sans">
+    <main className="min-h-screen pt-24 bg-white text-slate-700 py-16 px-6 font-sans">
       <div className="max-w-4xl mx-auto">
         <Link href="/" className="inline-flex items-center text-indigo-600 hover:text-indigo-700 mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -86,7 +86,7 @@ export default function CookiesPage() {
           </ul>
         </article>
       </div>
-    </div>
+    </main>
     </>
   );
 }

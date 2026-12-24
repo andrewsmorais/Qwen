@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckoutModal } from "./checkout/CheckoutModal";
+import dynamic from "next/dynamic";
 import { PLANOS, selecionarPlano, type Plano, type Ciclo } from "@/lib/planos";
 import { CARDS, EXTRAS_A_PARTE } from "@/lib/oferta";
 import { TesteONossoAgente } from "./TesteONossoAgente";
@@ -13,6 +13,15 @@ import { TesteONossoAgente } from "./TesteONossoAgente";
  * de cada card são o limite que o CRM conta e barra: mudar aqui sem mudar lá
  * vende uma coisa e entrega outra.
  */
+/**
+ * O checkout só é baixado quando a pessoa clica num plano: ele é o pedaço mais
+ * pesado da página, e carregá-lo para todo visitante atrasava o celular.
+ */
+const CheckoutModal = dynamic(
+  () => import("./checkout/CheckoutModal").then((m) => m.CheckoutModal),
+  { ssr: false },
+);
+
 type Period = "mensal" | "trimestral" | "anual";
 const periodos: Record<Period, { ciclo: Ciclo; meses: number; nome: string }> =
   {
@@ -263,14 +272,16 @@ export function Pricing() {
         </p>
       </div>
 
-      <CheckoutModal
-        key={`${selectedPlan}:${period}:${isModalOpen}`}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        organizationId={organizationId}
-        planType={selectedPlan}
-        billingCycle={periodos[period].ciclo}
-      />
+      {isModalOpen && (
+        <CheckoutModal
+          key={`${selectedPlan}:${period}`}
+          isOpen
+          onClose={() => setIsModalOpen(false)}
+          organizationId={organizationId}
+          planType={selectedPlan}
+          billingCycle={periodos[period].ciclo}
+        />
+      )}
     </section>
   );
 }

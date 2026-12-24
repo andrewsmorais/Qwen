@@ -1,5 +1,6 @@
 import { PLANOS } from "@/lib/planos";
 import { CARDS, PERGUNTAS_FREQUENTES, SO_NO_CHATAI } from "@/lib/oferta";
+import { GUIAS, caminhoDoGuia } from "@/lib/seo/guias";
 import { SITE, precoLegivel } from "@/lib/seo/site";
 
 /**
@@ -14,7 +15,7 @@ import { SITE, precoLegivel } from "@/lib/seo/site";
  * agentes de IA podem mandar alguém direto para `/busca?q=<termo>`.
  */
 export type ResultadoDaBusca = {
-  tipo: "Pergunta frequente" | "Plano" | "Diferencial" | "Página";
+  tipo: "Pergunta frequente" | "Plano" | "Diferencial" | "Guia" | "Página";
   titulo: string;
   trecho: string;
   url: string;
@@ -91,6 +92,12 @@ function indice(): Array<ResultadoDaBusca & { texto: string }> {
       titulo: d.titulo,
       trecho: d.texto,
       url: "/#precos",
+    })),
+    ...GUIAS.map((g) => ({
+      tipo: "Guia" as const,
+      titulo: g.titulo,
+      trecho: g.resposta,
+      url: caminhoDoGuia(g.slug),
     })),
     ...SITE.paginas.map((p) => ({
       tipo: "Página" as const,

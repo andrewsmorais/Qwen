@@ -10,7 +10,7 @@ export default function TermosPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(jsonLdDaPagina('/termos')) }} />
       <Header />
-    <div className="min-h-screen pt-24 bg-white text-slate-700 py-16 px-6 font-sans">
+    <main className="min-h-screen pt-24 bg-white text-slate-700 py-16 px-6 font-sans">
       <div className="max-w-4xl mx-auto">
         <Link href="/" className="inline-flex items-center text-indigo-600 hover:text-indigo-700 mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -19,7 +19,7 @@ export default function TermosPage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Termos de Uso e Condições de Serviço</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 22 de outubro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -88,7 +88,7 @@ export default function TermosPage() {
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">5. Conexões de WhatsApp e Responsabilidade de Terceiros</h2>
           <p>
-            <strong className="text-slate-900">5.1.</strong> O USUÁRIO conecta seus próprios números telefônicos à plataforma através do leitor de QR Code ou APIs de mensageria. Nos planos Essencial e Impulso a conexão é feita por QR Code, no mesmo modelo do WhatsApp Web, e <strong className="text-slate-900">não é uma integração oficial da Meta</strong>. O USUÁRIO declara estar ciente de que esse tipo de conexão pode ser desconectado, restringido ou banido pelo WhatsApp a qualquer tempo, inclusive sem aviso. Para reduzir esse risco, a plataforma não oferece disparo de mensagens em massa nesses planos. A conexão pela API oficial está disponível no plano Escala.
+            <strong className="text-slate-900">5.1.</strong> O USUÁRIO conecta seus próprios números telefônicos à plataforma através do leitor de QR Code ou APIs de mensageria. Nos planos Essencial e Impulso a conexão é feita por QR Code, no mesmo modelo do WhatsApp Web, e <strong className="text-slate-900">não é uma integração oficial da Meta</strong>. O USUÁRIO declara estar ciente de que esse tipo de conexão pode ser desconectado, restringido ou banido pelo WhatsApp a qualquer tempo, inclusive sem aviso. Para reduzir esse risco, a plataforma não oferece disparo de mensagens em massa nesses planos. A conexão pela API oficial é contratada à parte, conforme o item 3.1.
           </p>
           <p>
             <strong className="text-slate-900">5.2. Isenção de Responsabilidade sobre Bloqueios:</strong> O ChatAI Online atua exclusivamente como intermediador tecnológico de automação. A CONTRATADA não possui qualquer vínculo corporativo com a Meta Platforms Inc. (WhatsApp). O USUÁRIO reconhece expressamente que práticas como o envio de spam, disparo em massa não solicitado, violação dos termos de serviço do WhatsApp ou aquisição de listas de contatos frias podem acarretar o banimento do número telefônico pela operadora da rede social, isentando o ChatAI Online de qualquer ônus, indenização ou ressarcimento decorrente de sanções aplicadas por terceiros.
@@ -223,7 +223,7 @@ export default function TermosPage() {
           </p>
         </article>
       </div>
-    </div>
+    </main>
     </>
   );
 }
