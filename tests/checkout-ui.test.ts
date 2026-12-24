@@ -49,7 +49,7 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
       "2 números de WhatsApp", "1 agente de IA", "1 chatbot", "CRM com 2 funis",
       "4 números de WhatsApp", "2 agentes de IA", "2 chatbots", "CRM com 4 funis",
       "6 números de WhatsApp", "3 agentes de IA", "3 chatbots", "CRM com 6 funis",
-      "Radar de conversas", "Só no ChatAI", "Cobrados à parte",
+      "Radar de conversas", "Cobrados à parte",
     ]) expect(html).toContain(numero);
     // O Escala agora vai ao checkout como os outros: nada de "a partir de" nem contato.
     expect(html).not.toContain("a partir de");

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckoutModal } from "./checkout/CheckoutModal";
 import { PLANOS, selecionarPlano, type Plano, type Ciclo } from "@/lib/planos";
-import { CARDS, EXTRAS_A_PARTE, SO_NO_CHATAI } from "@/lib/oferta";
+import { CARDS, EXTRAS_A_PARTE } from "@/lib/oferta";
 import { TesteONossoAgente } from "./TesteONossoAgente";
 
 /**
@@ -209,29 +209,6 @@ export function Pricing() {
               </div>
             );
           })}
-        </div>
-
-        <div className="mx-auto mt-7 max-w-6xl rounded-[18px] border border-[#2c2752] bg-[#17142e] p-6 sm:px-7">
-          <h3 className="text-xl font-semibold text-white">Só no ChatAI</h3>
-          <p className="mb-3.5 mt-1 text-sm text-[#a7a3c7]">
-            O que você não encontra nas outras plataformas
-          </p>
-          <ul className="grid gap-x-7 md:grid-cols-2">
-            {SO_NO_CHATAI.map((d) => (
-              <li
-                key={d.titulo}
-                className="flex gap-2.5 py-1.5 text-[14.5px] leading-snug text-[#dcd9f0]"
-              >
-                <span
-                  aria-hidden
-                  className="mt-[7px] h-[7px] w-[7px] flex-none rounded-full bg-[#a07bff]"
-                />
-                <span>
-                  <b className="text-white">{d.titulo}</b> — {d.texto}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-[#a7a3c7]">
