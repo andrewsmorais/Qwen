@@ -497,30 +497,19 @@ export default function Home() {
                  },
                  {
                     // Conferido no CRM em 24/12/2026 (lib/pagamentos e lib/webhooks).
-                    grupo: 'Cobrança pelo agente de IA',
-                    nota: 'O agente gera a cobrança na sua própria conta, e o dinheiro cai direto nela',
-                    itens: [
-                       { name: 'Asaas', domain: 'asaas.com', faz: 'Pix e cartão' },
-                       { name: 'Mercado Pago', domain: 'mercadopago.com.br', faz: 'Cobrança pelo agente' },
-                       { name: 'InfinitePay', domain: 'infinitepay.io', faz: 'Cobrança pelo agente' },
-                    ],
-                 },
-                 {
+                    // Logos servidos pelo site oficial de cada marca.
                     grupo: 'Plataformas de pagamento e afiliados',
-                    nota: 'O agente manda o link do seu produto. Kiwify, Hotmart e Cakto também avisam a venda pelo webhook',
+                    nota: 'O agente cobra na sua própria conta ou envia o link do seu produto',
                     itens: [
-                       { name: 'Kiwify', domain: 'kiwify.com.br', faz: 'Link, vendas e carrinho' },
-                       { name: 'Hotmart', domain: 'hotmart.com', faz: 'Link, vendas e Pix' },
-                       { name: 'Cakto', domain: 'cakto.com.br', faz: 'Link, vendas e carrinho' },
-                       { name: 'Kirvano', domain: 'kirvano.com', faz: 'Link do produto' },
-                    ],
-                 },
-                 {
-                    grupo: 'Links da Stone e da Ton',
-                    nota: 'Você cola o link, o agente envia e a confirmação do pagamento é feita por você',
-                    itens: [
-                       { name: 'Stone', domain: 'stone.com.br', faz: 'Link de pagamento' },
-                       { name: 'Ton', domain: 'ton.com.br', faz: 'Link de pagamento' },
+                       { name: 'Asaas', faz: 'Cobrança pelo agente', logo: 'https://www.asaas.com/staticboto/apple-touch-icon.png' },
+                       { name: 'Mercado Pago', faz: 'Cobrança pelo agente', logo: 'https://http2.mlstatic.com/frontend-assets/dx-template-lib/assets/logo-mercadopago.svg' },
+                       { name: 'InfinitePay', faz: 'Cobrança pelo agente', logo: 'https://cdn.prod.website-files.com/6409f1c56b3da52147058438/6441b0774f35e65f505dac21_webclip.png' },
+                       { name: 'Kiwify', faz: 'Link, vendas e carrinho', logo: 'https://kiwify.com.br/_astro/logo.Bi70aw49.svg' },
+                       { name: 'Hotmart', faz: 'Link, vendas e Pix', logo: 'https://hotmart.com/static/app-hotmart-next/images/icons/apple-touch-icon.png' },
+                       { name: 'Cakto', faz: 'Link, vendas e carrinho', logo: 'https://www.cakto.com.br/favicon.svg' },
+                       { name: 'Kirvano', faz: 'Link do produto', logo: 'https://kirvano.com/apple-touch-icon.png' },
+                       { name: 'Stone', faz: 'Link (confirmação manual)', logo: 'https://martech-web-cdn.stone.com.br/image-service/incoming/stone/23044f5f-bd46-46d5-a09e-b147e7f36296/Logos-Rebrand.png' },
+                       { name: 'Ton', faz: 'Link (confirmação manual)', logo: 'https://martech-web-cdn.stone.com.br/incoming/ton/a275c9e3-2f24-4ea3-8477-69d5d6daebfe/logo-ton-rebranding-verde-escuro.svg' },
                     ],
                  },
                  {
@@ -546,15 +535,21 @@ export default function Home() {
                  <div key={bloco.grupo} className="max-w-4xl mx-auto mb-10 last:mb-0">
                     <h3 className="text-lg font-semibold text-white">{bloco.grupo}</h3>
                     <p className="text-sm text-slate-400 mb-5">{bloco.nota}</p>
-                    <div className={`grid grid-cols-2 gap-4 md:gap-6 ${bloco.itens.length === 2 ? "max-w-xl mx-auto" : "md:grid-cols-3"} ${bloco.itens.length === 4 ? "lg:grid-cols-4" : ""}`}>
+                    <div className={`grid gap-3 md:gap-6 ${bloco.itens.length === 9 ? "grid-cols-3 max-w-3xl mx-auto" : "grid-cols-2 md:grid-cols-3"} ${bloco.itens.length === 4 ? "lg:grid-cols-4" : ""}`}>
                        {bloco.itens.map(tool => (
-                          <div key={tool.name} className="relative flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl p-5 w-full hover:border-indigo-500 hover:-translate-y-1 transform transition-all duration-300 group shadow-lg">
+                          <div key={tool.name} className="relative flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl p-3 md:p-5 text-center w-full hover:border-indigo-500 hover:-translate-y-1 transform transition-all duration-300 group shadow-lg">
                              {'badge' in tool && tool.badge && (
                                 <span className="absolute -top-2.5 right-2 bg-indigo-600 text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border border-indigo-500/50 shadow-sm shadow-indigo-600/30 z-10">
                                    {tool.badge}
                                 </span>
                              )}
-                             <img src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`} alt={tool.name} className="w-10 h-10 mb-3 group-hover:scale-110 transition-transform rounded-md bg-white p-1 object-contain" />
+                             {'logo' in tool ? (
+                                <span className="mb-3 flex h-14 w-full max-w-[8rem] items-center justify-center rounded-lg bg-white p-2">
+                                   <img src={tool.logo} alt={`Logo ${tool.name}`} referrerPolicy="no-referrer" loading="lazy" className="h-10 w-full object-contain" />
+                                </span>
+                             ) : (
+                                <img src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`} alt={tool.name} className="w-10 h-10 mb-3 group-hover:scale-110 transition-transform rounded-md bg-white p-1 object-contain" />
+                             )}
                              <span className="text-slate-200 text-sm font-medium">{tool.name}</span>
                              <span className="mt-0.5 text-[11px] text-slate-400">{tool.faz}</span>
                           </div>
