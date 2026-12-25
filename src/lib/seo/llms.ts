@@ -38,8 +38,8 @@ export function gerarLlmsTxt(completo = false): string {
   for (const card of CARDS) {
     const p = PLANOS[card.slug];
     l.push(`### ${p.name} — ${precoLegivel(card.slug)}`, "", card.descricao, "");
+    if (card.rotuloDaLista.startsWith("Tudo do")) l.push(`${card.rotuloDaLista}`, "");
     for (const item of card.principais) l.push(`- ${item}`);
-    if (card.rotuloDaLista.startsWith("Tudo do")) l.push("", `${card.rotuloDaLista}`, "");
     for (const item of card.recursos) l.push(`- ${item}`);
     l.push("");
   }

@@ -6,7 +6,7 @@ import { PLANOS, type Plano } from "@/lib/planos";
  * `llms.txt`, `/ai/*.json`) é gerado DAQUI — mudar o texto de um plano muda os
  * dois juntos, e nenhum robô cita preço ou recurso que a página não mostra.
  *
- * Os quatro números em destaque de cada card são o limite que o CRM conta e
+ * Os números em destaque de cada card são o limite que o CRM conta e
  * barra (`lib/billing/catalogo.ts` no DeskcommCRM): mudar aqui sem mudar lá
  * vende uma coisa e entrega outra.
  */
@@ -27,26 +27,27 @@ export const CARDS: CardDoPlano[] = [
     slug: "essencial",
     tag: "Organiza",
     descricao: "Para organizar atendimento, CRM e IA em uma única operação.",
-    rotuloDaLista: "Recursos incluídos",
+    rotuloDaLista: "O que vem no plano",
     principais: [
       "2 números de WhatsApp",
       "1 agente de IA",
       "1 chatbot",
       "CRM com 2 funis",
+      "2 usuários na equipe",
     ],
     recursos: [
-      "Agendamento pela IA e pelo chatbot",
-      "Agenda com Google Meet e aviso no seu WhatsApp",
-      "Chatbot completo com modelos prontos",
-      "Recuperação de carrinho e Pix das lojas (Shopify, Yampi, Kiwify…)",
-      "Respostas rápidas com foto e áudio",
-      "Caixa de entrada compartilhada e chat da equipe",
-      "Radar de conversas e painel ao vivo",
+      "IA que entende áudio e foto e chama o atendente",
       "Base de conhecimento para a IA",
-      "IA que entende áudio e foto",
-      "IA passa a conversa para o atendente",
+      "Agendamento com Google Meet e aviso no WhatsApp",
+      "Chatbot com modelos prontos",
+      "Recuperação de carrinho e Pix das lojas",
+      "Caixa de entrada e chat da equipe",
+      "Respostas rápidas com foto e áudio",
+      "Radar de conversas e painel ao vivo",
       "Chat no site e aplicativo no celular",
-      "Relatórios essenciais",
+      "Distribuição de leads por número e por time",
+      "Relatórios completos e metas",
+      "Permissões, telefone oculto e auditoria",
     ],
   },
   {
@@ -60,6 +61,7 @@ export const CARDS: CardDoPlano[] = [
       "2 agentes de IA",
       "2 chatbots",
       "CRM com 4 funis",
+      "4 usuários na equipe",
     ],
     recursos: [
       "Chatbot avançado",
@@ -68,31 +70,23 @@ export const CARDS: CardDoPlano[] = [
       "IA que responde em grupos",
       "Automações com e-mail, foto e aviso à equipe",
       "Comandas e propostas",
-      "Distribuição automática de leads",
       "Skills e processos para agentes de IA",
       "API e Webhooks",
-      "Relatórios completos e metas",
     ],
   },
   {
     slug: "escala",
     tag: "Automatiza e integra",
-    descricao: "Para operações com muitos contatos, equipe maior e controle avançado.",
+    descricao: "Para operações com muitos contatos e equipe maior.",
     rotuloDaLista: "Tudo do Impulso, mais:",
     principais: [
       "6 números de WhatsApp",
       "3 agentes de IA",
       "3 chatbots",
       "CRM com 6 funis",
+      "6 usuários na equipe",
     ],
-    recursos: [
-      "Distribuição por número e por time",
-      "Permissões avançadas e telefone oculto",
-      "Logs e auditoria",
-      "IA ligada ao banco de dados do seu sistema",
-      "Marca própria",
-      "Atendimento prioritário",
-    ],
+    recursos: [],
   },
 ];
 

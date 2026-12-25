@@ -50,14 +50,17 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
       "4 números de WhatsApp", "2 agentes de IA", "2 chatbots", "CRM com 4 funis",
       "6 números de WhatsApp", "3 agentes de IA", "3 chatbots", "CRM com 6 funis",
       "Radar de conversas", "Cobrados à parte",
+      "2 usuários na equipe", "4 usuários na equipe", "6 usuários na equipe",
     ]) expect(html).toContain(numero);
-    // Os três cards têm as mesmas linhas; o que o plano não tem vem marcado.
-    const linhas = html.split('data-plano="').slice(1).map((c) => ({
-      total: c.split('data-incluido="').length - 1,
-      fora: c.split('data-incluido="false"').length - 1,
-    }));
-    expect(new Set(linhas.map((l) => l.total)).size).toBe(1);
-    expect(linhas.map((l) => l.fora > 0)).toEqual([true, true, false]);
+    // Cada card mostra só o que acrescenta: nenhum item repetido entre eles.
+    const [essencial, impulso, escala] = html.split('data-plano="').slice(1);
+    expect(essencial).not.toContain("Tudo do");
+    expect(impulso).toContain("Tudo do Essencial, mais:");
+    expect(escala).toContain("Tudo do Impulso, mais:");
+    expect(impulso).not.toContain("Radar de conversas");
+    expect(escala).not.toContain("Follow-up automático");
+    for (const fora of ["Marca própria", "banco de dados", "Atendimento prioritário"])
+      expect(html).not.toContain(fora);
     // O Escala agora vai ao checkout como os outros: nada de "a partir de" nem contato.
     expect(html).not.toContain("a partir de");
     expect(html).not.toContain("Falar com especialista");
