@@ -338,46 +338,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* SECTION 5: A única solução */}
-        <section className="bg-slate-50 text-slate-900 py-24">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-16 items-center">
-               <div>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 md:mb-6 tracking-tight">
-                    A única solução de WhatsApp que você vai precisar
-                  </h2>
-                  <p className="text-base md:text-lg text-slate-500 mb-6 md:mb-8 leading-relaxed">
-                    Chega de pagar várias ferramentas separadas. O ChatAI Online centraliza atendimento, IA e vendas para sua operação decolar.
-                  </p>
-                  <Link href="#precos" className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-full text-base font-semibold transition-all shadow-lg shadow-indigo-600/20">
-                    Ver Planos
-                  </Link>
-               </div>
-               
-               <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
-                  <ul className="space-y-6">
-                     {[
-                        "Follow-up automático com quem já conversou com você, sem disparo em massa",
-                        "Múltiplos atendentes humanos no mesmo número com agente AI",
-                        "Relatórios avançados e métricas de conversão, com a venda devolvida aos anúncios da Meta, Google Ads, TikTok, Pinterest e Taboola",
-                        "Tags, etiquetas e organização visual em Kanban (Funil)",
-                        "Integração com Shopify, Yampi, CartPanda, WooCommerce e Wix: carrinho abandonado e Pix gerado viram recuperação no WhatsApp"
-                     ].map((item, i) => (
-                        <li key={i} className="flex items-center gap-4">
-                           <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <CheckCircle2 className="w-4 h-4 text-indigo-600" strokeWidth={2.5} />
-                           </div>
-                           <span className="font-medium text-slate-600 text-sm md:text-lg">{item}</span>
-                        </li>
-                     ))}
-                  </ul>
-               </div>
-            </div>
-          </div>
-        </section>
-
         {/* SECTION 6: Comparação Agente IA vs Equipe */}
-        <section className="bg-white text-slate-900 py-24 relative">
+        <section className="bg-slate-50 text-slate-900 py-24 relative">
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-20">
                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 tracking-tight">O equilíbrio perfeito entre escala e proximidade</h2>
@@ -551,6 +513,44 @@ export default function Home() {
                  </div>
               ))}
            </div>
+        </section>
+
+        {/* SECTION 5: A única solução */}
+        <section className="bg-slate-50 text-slate-900 py-24">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="grid lg:grid-cols-2 gap-16 items-center">
+               <div>
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 md:mb-6 tracking-tight">
+                    A única solução de WhatsApp que você vai precisar
+                  </h2>
+                  <p className="text-base md:text-lg text-slate-500 mb-6 md:mb-8 leading-relaxed">
+                    Chega de pagar várias ferramentas separadas. O ChatAI Online centraliza atendimento, IA e vendas para sua operação decolar.
+                  </p>
+                  <Link href="#precos" className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-full text-base font-semibold transition-all shadow-lg shadow-indigo-600/20">
+                    Ver Planos
+                  </Link>
+               </div>
+               
+               <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                  <ul className="space-y-6">
+                     {[
+                        "Follow-up automático com quem já conversou com você, sem disparo em massa",
+                        "Múltiplos atendentes humanos no mesmo número com agente AI",
+                        "Relatórios avançados e métricas de conversão, com a venda devolvida aos anúncios da Meta, Google Ads, TikTok, Pinterest e Taboola",
+                        "Tags, etiquetas e organização visual em Kanban (Funil)",
+                        "Integração com Shopify, Yampi, CartPanda, WooCommerce e Wix: carrinho abandonado e Pix gerado viram recuperação no WhatsApp"
+                     ].map((item, i) => (
+                        <li key={i} className="flex items-center gap-4">
+                           <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                              <CheckCircle2 className="w-4 h-4 text-indigo-600" strokeWidth={2.5} />
+                           </div>
+                           <span className="font-medium text-slate-600 text-sm md:text-lg">{item}</span>
+                        </li>
+                     ))}
+                  </ul>
+               </div>
+            </div>
+          </div>
         </section>
 
         {/* SECTION 8: Pricing */}
