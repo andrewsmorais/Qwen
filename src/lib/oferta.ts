@@ -36,7 +36,7 @@ export const CARDS: CardDoPlano[] = [
       "2 usuários na equipe",
     ],
     recursos: [
-      "Agendamento com Google Meet e aviso no WhatsApp",
+      "Agendamento com aviso no WhatsApp",
       "Chatbot com modelos prontos",
       "Recuperação de carrinho e Pix das lojas",
       "Caixa de entrada e chat da equipe",
