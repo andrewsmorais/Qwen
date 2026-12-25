@@ -83,7 +83,6 @@ export interface PaymentResponse {
   pixQrCode?: string;
   pixPayload?: string;
   // Boleto
-  boletoUrl?: string;
   bankSlipUrl?: string;
   // Card
   status?: string;

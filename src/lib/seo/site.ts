@@ -97,7 +97,7 @@ export const SITE = {
       tituloSeo: "Política de Cancelamento e Reembolso",
       tipo: "WebPage",
       descricao:
-        "Como cancelar a assinatura do ChatAI Online e pedir reembolso: garantia de 7 dias, prazos de devolução por Pix, cartão e boleto, e planos anuais.",
+        "Como cancelar a assinatura do ChatAI Online e pedir reembolso: garantia de 7 dias, prazos de devolução por Pix e cartão, e planos anuais.",
     },
     {
       caminho: "/cookies",

@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CreditCard,
   QrCode,
-  FileText,
   Smartphone,
   Check,
   Loader2,
@@ -24,7 +23,7 @@ const nomeDoCiclo: Record<Ciclo, string> = {
   yearly: "ano",
 };
 
-export type PaymentMethod = "PIX" | "BOLETO" | "CREDIT_CARD" | "DEBIT_CARD";
+export type PaymentMethod = "PIX" | "CREDIT_CARD" | "DEBIT_CARD";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -354,8 +353,6 @@ export function CheckoutModal({
               : null,
         });
         handleSuccess(); // Pix: a fatura vence hoje; o CRM abre quando for paga
-      } else if (method === "BOLETO") {
-        handleSuccess(); // Boleto: idem
       } else {
         // Cartão aprovado e agendado
         handleSuccess();
@@ -395,7 +392,7 @@ export function CheckoutModal({
             <p className="text-slate-600 mb-8 text-lg">
               {comTeste
                 ? "Seu plano foi registrado. Entre no CRM com o e-mail e a senha da sua conta para configurar seu agente."
-                : method === "PIX" || method === "BOLETO"
+                : method === "PIX"
                   ? "O teste grátis é só no cartão de crédito, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."
                   : "Este cartão ou este CPF/CNPJ já usou o teste grátis, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."}
             </p>
@@ -431,7 +428,7 @@ export function CheckoutModal({
             )}
             <p className="mb-6 text-xs text-slate-500">
               O teste grátis é um por empresa (CPF/CNPJ) e só no cartão de
-              crédito, uma vez por cartão. No Pix ou boleto, e para quem já
+              crédito, uma vez por cartão. No Pix, e para quem já
               contratou, a primeira cobrança vence no ato.
             </p>
 
@@ -648,11 +645,10 @@ export function CheckoutModal({
                 <h3 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-wider">
                   Forma de Pagamento
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
                   {[
                     { id: "CREDIT_CARD", icon: CreditCard, label: "Crédito" },
                     { id: "PIX", icon: QrCode, label: "PIX" },
-                    { id: "BOLETO", icon: FileText, label: "Boleto" },
                     { id: "DEBIT_CARD", icon: Smartphone, label: "Débito" },
                   ].map((opt) => (
                     <button
@@ -702,11 +698,11 @@ export function CheckoutModal({
                     tiver usado o teste, avisamos antes de cobrar.
                   </div>
                 )}
-                {(method === "PIX" || method === "BOLETO") && selecao && (
+                {method === "PIX" && selecao && (
                   <div className="bg-amber-50 border border-amber-100 text-amber-700 text-sm p-4 rounded-xl mb-6">
                     <strong>Aviso importante:</strong> o teste grátis de 7 dias
-                    é <strong>só no cartão de crédito</strong>. No{" "}
-                    {method === "PIX" ? "Pix" : "boleto"}, será gerada uma
+                    é <strong>só no cartão de crédito</strong>. No Pix,{" "}
+                    será gerada uma
                     fatura de {moeda.format(selecao.value)} por{" "}
                     {nomeDoCiclo[billingCycle]}, com{" "}
                     <strong>vencimento hoje</strong>, e o CRM é liberado assim

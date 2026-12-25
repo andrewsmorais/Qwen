@@ -552,7 +552,7 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
     });
     expect(m.updates.some((update) => update.status === "active")).toBe(false);
   });
-  it.each(["PIX", "BOLETO"])(
+  it.each(["PIX"])(
     "%s não ganha teste (só no cartão): cobrança hoje e espera o pagamento",
     async (billing_type) => {
       const res = await checkout(request({ ...base, billing_type }));
@@ -571,6 +571,12 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
       );
     },
   );
+  it("boleto não é mais aceito: recusa antes de cadastrar ou cobrar (25/12/2026)", async () => {
+    const res = await checkout(request({ ...base, billing_type: "BOLETO" }));
+    expect(res.status).toBe(400);
+    expect(m.inserts).toEqual([]);
+    expect(m.createSubscription).not.toHaveBeenCalled();
+  });
   it("cartão em produção falha antes de cadastrar ou cobrar sem origem atestada", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const res = await checkout(

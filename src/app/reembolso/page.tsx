@@ -19,7 +19,7 @@ export default function ReembolsoPage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Cancelamento e Reembolso</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 25 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -52,7 +52,6 @@ export default function ReembolsoPage() {
           <ul className="list-disc pl-6 space-y-3 mt-4 text-slate-700">
             <li><strong className="text-slate-900 font-semibold">Pix:</strong> O estorno será efetuado diretamente na mesma conta bancária de origem em até 2 (dois) dias úteis.</li>
             <li><strong className="text-slate-900 font-semibold">Cartão de Crédito:</strong> O cancelamento e pedido de estorno serão emitidos junto ao gateway de pagamento em até 3 (três) dias úteis. O crédito na fatura dependerá exclusivamente da administradora do cartão, podendo ocorrer na fatura atual ou na subsequente (em média de 30 a 60 dias).</li>
-            <li><strong className="text-slate-900 font-semibold">Boleto Bancário:</strong> O reembolso será realizado via transferência bancária ou Pix para conta de mesma titularidade do comprador em até 5 (cinco) dias úteis após o fornecimento dos dados bancários válidos.</li>
           </ul>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">4. Cancelamento de Assinaturas e Renovação Automática</h2>

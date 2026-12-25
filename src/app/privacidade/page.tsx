@@ -19,7 +19,7 @@ export default function PrivacidadePage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Privacidade</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 25 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -41,7 +41,7 @@ export default function PrivacidadePage() {
           <p>Recolhemos os seguintes tipos de informações:</p>
           <ul className="list-disc pl-6 space-y-3 mt-4 text-slate-700">
             <li><strong className="text-slate-900 font-semibold">Dados de Registo e Conta:</strong> Nome completo, endereço de correio eletrónico profissional, número de telefone/WhatsApp, palavra-passe encriptada e dados cadastrais da empresa/faturação.</li>
-            <li><strong className="text-slate-900 font-semibold">Dados de Pagamento:</strong> Os pagamentos (Pix, cartão de crédito e boleto) são processados pela empresa de pagamento Asaas. Os dados do cartão são digitados na nossa página, passam pelo nosso servidor apenas para serem enviados ao Asaas por conexão criptografada, e não ficam armazenados nos nossos servidores. Guardamos somente um código embaralhado que identifica o cartão, sem permitir recuperar o número, para que o teste grátis seja concedido uma única vez por cartão.</li>
+            <li><strong className="text-slate-900 font-semibold">Dados de Pagamento:</strong> Os pagamentos (Pix e cartão de crédito) são processados pela empresa de pagamento Asaas. Os dados do cartão são digitados na nossa página, passam pelo nosso servidor apenas para serem enviados ao Asaas por conexão criptografada, e não ficam armazenados nos nossos servidores. Guardamos somente um código embaralhado que identifica o cartão, sem permitir recuperar o número, para que o teste grátis seja concedido uma única vez por cartão.</li>
             <li><strong className="text-slate-900 font-semibold">Dados Operacionais do CRM e Atendimento:</strong> Mensagens trocadas, históricos de conversas, etiquetas (tags), etapas de funil, ficheiros e anexos enviados voluntariamente pelos utilizadores e leads durante as conversações.</li>
             <li><strong className="text-slate-900 font-semibold">Base de Conhecimento para IA:</strong> Textos, respostas-padrão, tabelas de preços e catálogos fornecidos pelo utilizador para configurar o treino do seu agente de vendas e atendimento.</li>
             <li><strong className="text-slate-900 font-semibold">Dados Técnicos de Navegação:</strong> Endereço IP, tipo de navegador, sistema operativo, páginas acedidas, carimbos de data/hora e identificadores de sessão.</li>
