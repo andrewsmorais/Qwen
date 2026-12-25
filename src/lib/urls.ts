@@ -9,7 +9,7 @@ export const CRM_URL =
  * "Teste o nosso agente". Quem responde nele é o agente de IA do ChatAI.
  * Trocar o número aqui troca nos dois lugares.
  */
-export const WHATSAPP_COMERCIAL = "5512991842793";
+export const WHATSAPP_COMERCIAL = "5512981667389";
 
 /** Link do WhatsApp com a primeira mensagem já escrita. */
 export function linkDoWhatsapp(mensagem: string): string {
