@@ -49,7 +49,7 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
       "2 números de WhatsApp", "1 agente de IA", "1 chatbot", "CRM com 2 funis",
       "4 números de WhatsApp", "2 agentes de IA", "2 chatbots", "CRM com 4 funis",
       "6 números de WhatsApp", "3 agentes de IA", "3 chatbots", "CRM com 6 funis",
-      "Radar de conversas", "Cobrados à parte",
+      "Cobrados à parte",
       "2 usuários na equipe", "4 usuários na equipe", "6 usuários na equipe",
     ]) expect(html).toContain(numero);
     // Cada card mostra só o que acrescenta: nenhum item repetido entre eles.
@@ -57,7 +57,7 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
     expect(essencial).not.toContain("Tudo do");
     expect(impulso).toContain("Tudo do Essencial, mais:");
     expect(escala).toContain("Tudo do Impulso, mais:");
-    expect(impulso).not.toContain("Radar de conversas");
+    expect(impulso).not.toContain("Caixa de entrada");
     expect(escala).not.toContain("Follow-up automático");
     for (const fora of ["Marca própria", "banco de dados", "Atendimento prioritário"])
       expect(html).not.toContain(fora);
