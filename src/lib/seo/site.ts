@@ -28,7 +28,7 @@ export const SITE = {
   idioma: "pt-BR",
   email: "suporte@chataionline.io",
   /** Botão "Fale com a gente" do site e página Contato. */
-  whatsappComercial: "+55 12 99184-2793",
+  whatsappComercial: "+55 12 98166-7389",
   /** Termos de Uso e Política de Privacidade (Telefone/WhatsApp de Suporte). */
   whatsappSuporte: "+55 12 98166-7389",
   responsavel: "Andrews Rocha De Morais",

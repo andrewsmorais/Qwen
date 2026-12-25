@@ -36,12 +36,12 @@ export default function ContatoPage() {
                     <h3 className="text-white font-medium mb-1">WhatsApp Direto</h3>
                     <p className="text-sm text-gray-400 mb-2">Clique no link abaixo para iniciar uma conversa imediata.</p>
                     <a 
-                      href="https://wa.me/5512991842793?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20a%20equipe%20da%20ChatAI%20Online"
+                      href="https://wa.me/5512981667389?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20a%20equipe%20da%20ChatAI%20Online"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center text-sm font-medium text-green-400 hover:text-green-300 transition-colors"
                     >
-                      +55 12 99184-2793
+                      +55 12 98166-7389
                     </a>
                   </div>
                 </div>
