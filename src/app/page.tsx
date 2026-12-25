@@ -465,7 +465,7 @@ export default function Home() {
                  Integração com Shopify, Nuvemshop, Yampi e as lojas que mais vendem
               </h2>
               <p className="text-base md:text-lg text-slate-300 mb-12 max-w-3xl mx-auto">
-                 Conecte sua loja e o ChatAI Online recupera a venda pelo WhatsApp: carrinho abandonado, Pix ou boleto gerado e não pago, e o pedido pago marcado no funil
+                 Conecte sua loja e o ChatAI Online recupera a venda pelo WhatsApp: carrinho abandonado, Pix gerado e não pago, cartão recusado, e o pedido pago marcado no funil
               </p>
 
               {/* Como funciona com a loja — o que o CRM faz de verdade (conferido em 20/11/2026). */}
@@ -476,8 +476,8 @@ export default function Home() {
                        d: 'A pessoa saiu do checkout? Ela vira contato no funil e recebe no WhatsApp o link que retoma a compra.',
                     },
                     {
-                       t: 'Pix e boleto gerados',
-                       d: 'Gerou e não pagou: o lembrete sai sozinho e para na hora em que o pagamento entra.',
+                       t: 'Pix gerado e cartão recusado',
+                       d: 'Gerou o Pix e não pagou, ou o cartão de crédito foi recusado: o lembrete sai sozinho e para na hora em que o pagamento entra.',
                     },
                     {
                        t: 'Venda paga e campanha',
