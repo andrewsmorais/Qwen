@@ -19,6 +19,7 @@ export function GET() {
       price_label: precoLegivel(c.slug),
       on_request: PLANOS[c.slug].sob_consulta,
       description: c.descricao,
+      includes: c.rotuloDaLista,
       highlights: c.principais,
       features: c.recursos,
       url: `${SITE.url}/#precos`,
