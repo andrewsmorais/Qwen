@@ -519,34 +519,15 @@ export default function Home() {
                        { name: 'Hotmart', faz: 'Link, vendas e Pix', logo: 'https://hotmart.com/static/app-hotmart-next/images/icons/apple-touch-icon.png' },
                        { name: 'Cakto', faz: 'Link, vendas e carrinho', logo: 'https://www.cakto.com.br/favicon.svg' },
                        { name: 'Kirvano', faz: 'Link do produto', logo: 'https://kirvano.com/apple-touch-icon.png' },
-                       { name: 'Stone', faz: 'Link (confirmação manual)', logo: 'https://martech-web-cdn.stone.com.br/image-service/incoming/stone/23044f5f-bd46-46d5-a09e-b147e7f36296/Logos-Rebrand.png' },
-                       { name: 'Ton', faz: 'Link (confirmação manual)', logo: 'https://martech-web-cdn.stone.com.br/incoming/ton/a275c9e3-2f24-4ea3-8477-69d5d6daebfe/logo-ton-rebranding-verde-escuro.svg' },
-                    ],
-                 },
-                 {
-                    grupo: 'Anúncios',
-                    nota: 'Veja qual campanha trouxe cada cliente e quantos compraram',
-                    itens: [
-                       { name: 'Meta Ads', domain: 'meta.com', faz: 'Vendas por campanha e conversões' },
-                       { name: 'Google Ads', domain: 'ads.google.com', faz: 'Vendas por campanha e conversões' },
-                       { name: 'TikTok Ads', domain: 'tiktok.com', faz: 'Vendas por campanha e conversões' },
-                       { name: 'Pinterest Ads', domain: 'pinterest.com', faz: 'Vendas por campanha e conversões' },
-                       { name: 'Taboola', domain: 'taboola.com', faz: 'Vendas por campanha e conversões' },
-                    ],
-                 },
-                 {
-                    grupo: 'Outras ferramentas',
-                    nota: 'Leads de qualquer sistema',
-                    itens: [
-                       { name: 'RD Station', domain: 'rdstation.com', faz: 'Leads' },
-                       { name: 'Zapier', domain: 'zapier.com', faz: 'Make, n8n e API' },
+                       { name: 'Stone', faz: 'Link (confirmação manual)', larga: true, logo: 'https://martech-web-cdn.stone.com.br/image-service/incoming/stone/23044f5f-bd46-46d5-a09e-b147e7f36296/Logos-Rebrand.png' },
+                       { name: 'Ton', faz: 'Link (confirmação manual)', larga: true, logo: 'https://martech-web-cdn.stone.com.br/incoming/ton/a275c9e3-2f24-4ea3-8477-69d5d6daebfe/logo-ton-rebranding-verde-escuro.svg' },
                     ],
                  },
               ].map((bloco) => (
                  <div key={bloco.grupo} className="max-w-4xl mx-auto mb-10 last:mb-0">
                     <h3 className="text-lg font-semibold text-white">{bloco.grupo}</h3>
                     <p className="text-sm text-slate-400 mb-5">{bloco.nota}</p>
-                    <div className={`grid gap-3 md:gap-6 ${bloco.itens.length === 9 ? "grid-cols-3 max-w-3xl mx-auto" : "grid-cols-2 md:grid-cols-3"} ${bloco.itens.length === 4 ? "lg:grid-cols-4" : ""}`}>
+                    <div className={`grid gap-3 md:gap-6 grid-cols-2 md:grid-cols-3`}>
                        {bloco.itens.map(tool => (
                           <div key={tool.name} className="relative flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl p-3 md:p-5 text-center w-full hover:border-indigo-500 hover:-translate-y-1 transform transition-all duration-300 group shadow-lg">
                              {'badge' in tool && tool.badge && (
@@ -555,8 +536,9 @@ export default function Home() {
                                 </span>
                              )}
                              {'logo' in tool ? (
-                                <span className="mb-3 flex h-14 w-full max-w-[8rem] items-center justify-center rounded-lg bg-white p-2">
-                                   <img src={tool.logo} alt={`Logo ${tool.name}`} referrerPolicy="no-referrer" loading="lazy" className="h-10 w-full object-contain" />
+                                // Mesmo tamanho dos cards das lojas. Logo que é só o nome escrito ('larga') ganha largura.
+                                <span className={`mb-3 flex h-10 items-center justify-center rounded-md bg-white p-1 group-hover:scale-110 transition-transform ${'larga' in tool ? "w-20" : "w-10"}`}>
+                                   <img src={tool.logo} alt={`Logo ${tool.name}`} referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-contain" />
                                 </span>
                              ) : (
                                 <img src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`} alt={`Logo ${tool.name}`} width={40} height={40} loading="lazy" className="w-10 h-10 mb-3 group-hover:scale-110 transition-transform rounded-md bg-white p-1 object-contain" />
