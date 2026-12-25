@@ -146,7 +146,7 @@ export function Pricing() {
               <div
                 key={card.slug}
                 data-plano={card.slug}
-                className={`rounded-[18px] bg-gradient-to-b from-[#1d1940] to-[#17142e] p-7 text-left ${
+                className={`flex flex-col rounded-[18px] bg-gradient-to-b from-[#1d1940] to-[#17142e] p-7 text-left ${
                   card.destaque
                     ? "border-[1.5px] border-[#a07bff] shadow-[0_0_0_4px_rgba(124,77,255,0.12)]"
                     : "border border-[#2c2752]"
@@ -234,6 +234,32 @@ export function Pricing() {
                     <ItemDoPlano key={item} texto={item} />
                   ))}
                 </ul>
+
+                {/* Ocupa o que sobra do card: os três terminam alinhados, sem buraco. */}
+                <div className="mt-6 flex flex-1 flex-col justify-center rounded-2xl border border-[#3a3370] bg-[#7c4dff]/10 p-5">
+                  {card.vezes ? (
+                    <div className="mb-5 border-b border-[#3a3370] pb-5 text-center">
+                      <p className="text-5xl font-bold tracking-tight text-white">
+                        {card.vezes}
+                      </p>
+                      <p className="mt-2 text-sm leading-snug text-[#dcd9f0]">
+                        a capacidade do Essencial em números, agentes, chatbots,
+                        funis e usuários
+                      </p>
+                    </div>
+                  ) : null}
+                  <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#a07bff]">
+                    Ideal para
+                  </p>
+                  {card.idealPara.map((texto) => (
+                    <p
+                      key={texto}
+                      className="py-1 text-[14.5px] leading-snug text-[#dcd9f0]"
+                    >
+                      {texto}
+                    </p>
+                  ))}
+                </div>
               </div>
             );
           })}

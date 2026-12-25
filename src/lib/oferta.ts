@@ -20,11 +20,15 @@ export type CardDoPlano = {
   /** Os números do plano — o que o CRM conta. Vão em negrito. */
   principais: string[];
   recursos: string[];
+  /** O quadro do rodapé do card: quantas vezes a capacidade do Essencial. */
+  vezes?: string;
+  idealPara: string[];
 };
 
 export const CARDS: CardDoPlano[] = [
   {
     slug: "essencial",
+    idealPara: ["Autônomos e pequenos negócios começando a vender com IA"],
     tag: "Organiza",
     descricao: "Para organizar atendimento, CRM e IA em uma única operação.",
     rotuloDaLista: "O que vem no plano",
@@ -52,6 +56,11 @@ export const CARDS: CardDoPlano[] = [
   },
   {
     slug: "impulso",
+    vezes: "2x",
+    idealPara: [
+      "Equipes de vendas em crescimento",
+      "Quem quer vender e acompanhar no automático",
+    ],
     tag: "Acelera",
     descricao: "Para equipes que querem automatizar vendas e atendimento.",
     destaque: true,
@@ -76,6 +85,12 @@ export const CARDS: CardDoPlano[] = [
   },
   {
     slug: "escala",
+    vezes: "3x",
+    idealPara: [
+      "Várias equipes ou unidades",
+      "Muitos atendimentos todos os dias",
+      "Clínicas, imobiliárias e lojas com alto volume",
+    ],
     tag: "Automatiza e integra",
     descricao: "Para operações com muitos contatos e equipe maior.",
     rotuloDaLista: "Tudo do Impulso, mais:",
