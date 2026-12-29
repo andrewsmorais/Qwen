@@ -938,6 +938,7 @@ export async function POST(req: NextRequest) {
       asaas_customer_id: asaasCustomerId,
       asaas_subscription_id: subscription.id,
       asaas_payment_id: null,
+      billing_type: billingType,
       status: initialStatus,
       current_period_start: now.toISOString(),
       current_period_end: expiresAt,
