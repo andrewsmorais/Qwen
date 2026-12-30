@@ -60,7 +60,7 @@ export default function Home() {
                 </h1>
                 
                 <p className="text-sm sm:text-base md:text-lg text-indigo-100/70 mb-6 md:mb-8 leading-relaxed max-w-2xl">
-                  O ChatAI Online é um CRM com agente de IA e chatbot para o WhatsApp. Atenda centenas de clientes ao mesmo tempo, sem fila de espera: a IA conversa com a voz da sua marca e conduz o cliente até o fechamento da compra.
+                  O ChatAI Online é um CRM com agente de IA e chatbot para o WhatsApp. Atenda vários clientes ao mesmo tempo, sem fila de espera: a IA conversa com a voz da sua marca e conduz o cliente até o fechamento da compra.
                 </p>
                 
                 {/* Botão desktop */}

@@ -166,7 +166,7 @@ export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
 },
 {
    q: "Preciso ter conhecimento técnico ou saber programar?",
-   a: "Definitivamente não. Nossa plataforma é totalmente visual e intuitiva. Além disso, nossa equipe está sempre disponível para te ajudar em qualquer etapa da configuração."
+   a: "Definitivamente não. Nossa plataforma é totalmente visual e intuitiva. E, se travar em alguma etapa, você chama o nosso suporte pelo WhatsApp ou por e-mail."
 },
 {
    q: "A IA funciona para processos de vendas mais complexos?",
@@ -195,7 +195,7 @@ export const SEGMENTOS: { titulo: string; texto: string }[] = [
   {
     titulo: "Barbearias, Salões de Beleza e Estética",
     texto:
-      "Atendimento instantâneo com envio de catálogo de serviços e valores. Agendamento automático com horários disponíveis da equipe sem conflito de agenda. Lembretes preventivos de horário para zerar faltas e desistências.",
+      "Atendimento instantâneo com envio de catálogo de serviços e valores. Agendamento automático com horários disponíveis da equipe sem conflito de agenda. Lembretes de horário para diminuir faltas e desistências.",
   },
   {
     titulo: "Comércio, Lojas e Varejo Local",

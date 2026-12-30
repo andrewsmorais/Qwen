@@ -774,6 +774,7 @@ export async function POST(req: NextRequest) {
           // (que, sem isto, voltariam pelo preço da tabela).
           ...LIMPA_TROCA,
           limites_personalizados: null,
+          recursos_desligados: [],
           // Extras cobrados à parte e o preço da proposta antiga também não
           // voltam sozinhos: contratar de novo é contratar do zero.
           extras: [],

@@ -114,6 +114,7 @@ export async function POST(req: NextRequest) {
           contracted_at: new Date().toISOString(),
           price_source: "catalogo",
           limites_personalizados: null,
+          recursos_desligados: [],
         });
       }
       if (typeof event.payment.id === "string")
@@ -372,6 +373,7 @@ async function tratarCobrancaDeTroca(evento: unknown, pagamentoId: string) {
       price_source: "catalogo",
       // Números combinados de um Escala por proposta não sobrevivem à troca.
       limites_personalizados: null,
+      recursos_desligados: [],
       // Guardada para o estorno ou a contestação dela suspenderem a conta.
       troca_aplicada_pagamento_id: pagamentoId,
       updated_at: new Date().toISOString(),
