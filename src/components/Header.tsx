@@ -19,10 +19,10 @@ export function Header() {
             </span>
           </div>
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-500">
-            <Link href="#produto" className="hover:text-indigo-600 transition-colors">Produto</Link>
-            <Link href="#solucoes" className="hover:text-indigo-600 transition-colors">Soluções</Link>
-            <Link href="#precos" className="hover:text-indigo-600 transition-colors">Preços</Link>
-            <Link href="#ajuda" className="hover:text-indigo-600 transition-colors">Ajuda</Link>
+            <Link href="/#produto" className="hover:text-indigo-600 transition-colors">Produto</Link>
+            <Link href="/#solucoes" className="hover:text-indigo-600 transition-colors">Soluções</Link>
+            <Link href="/#precos" className="hover:text-indigo-600 transition-colors">Preços</Link>
+            <Link href="/#ajuda" className="hover:text-indigo-600 transition-colors">Ajuda</Link>
           </nav>
         </div>
         <div className="hidden lg:flex items-center gap-4">
@@ -30,7 +30,7 @@ export function Header() {
             Login
           </Link>
           <Link 
-            href="#precos" 
+            href="/#precos" 
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-md shadow-indigo-600/20"
           >
             Começar teste grátis
@@ -52,28 +52,28 @@ export function Header() {
         <div className="lg:hidden bg-white border-t border-slate-100 shadow-lg">
           <nav className="flex flex-col px-6 py-4 gap-1">
             <Link 
-              href="#produto" 
+              href="/#produto" 
               onClick={() => setMenuOpen(false)}
               className="py-3 px-4 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
             >
               Produto
             </Link>
             <Link 
-              href="#solucoes" 
+              href="/#solucoes" 
               onClick={() => setMenuOpen(false)}
               className="py-3 px-4 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
             >
               Soluções
             </Link>
             <Link 
-              href="#precos" 
+              href="/#precos" 
               onClick={() => setMenuOpen(false)}
               className="py-3 px-4 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
             >
               Preços
             </Link>
             <Link 
-              href="#ajuda" 
+              href="/#ajuda" 
               onClick={() => setMenuOpen(false)}
               className="py-3 px-4 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
             >
@@ -89,7 +89,7 @@ export function Header() {
               Login
             </Link>
             <Link 
-              href="#precos" 
+              href="/#precos" 
               onClick={() => setMenuOpen(false)}
               className="bg-indigo-600 hover:bg-indigo-700 text-white text-center py-3 rounded-full text-sm font-semibold transition-all shadow-md shadow-indigo-600/20"
             >

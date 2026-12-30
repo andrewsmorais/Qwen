@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       .trim();
     const billingCycle = (body.billing_cycle || "monthly").toLowerCase().trim();
     const billingType = body.billing_type || "CREDIT_CARD";
-    if (!["CREDIT_CARD", "PIX", "BOLETO"].includes(billingType))
+    if (!["CREDIT_CARD", "PIX"].includes(billingType))
       return NextResponse.json(
         { error: "Forma de pagamento inválida." },
         { status: 400 },
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Pagamento com cartão indisponível até configurar a origem segura da compra. Selecione PIX ou boleto.",
+            "Pagamento com cartão indisponível até configurar a origem segura da compra. Selecione o Pix.",
         },
         { status: 503 },
       );
@@ -272,6 +272,7 @@ export async function POST(req: NextRequest) {
     // empresa e cliente do Asaas com o e-mail de outra pessoa — o checkout
     // servia para testar cartão alheio e ainda deixava o rastro em nome dela.
     let desfazerContaNova: (() => Promise<void>) | null = null;
+    let contaNovaId: string | null = null;
     let targetOrgId = body.organization_id
       ? String(body.organization_id).trim()
       : null;
@@ -605,6 +606,7 @@ export async function POST(req: NextRequest) {
       }
 
       targetOrgId = newOrgId;
+      contaNovaId = newUserId;
       desfazerContaNova = async () => {
         await supabase.from("organizations").delete().eq("id", newOrgId);
         await desfazerConta();
@@ -774,6 +776,7 @@ export async function POST(req: NextRequest) {
           // (que, sem isto, voltariam pelo preço da tabela).
           ...LIMPA_TROCA,
           limites_personalizados: null,
+          recursos_desligados: [],
           // Extras cobrados à parte e o preço da proposta antiga também não
           // voltam sozinhos: contratar de novo é contratar do zero.
           extras: [],
@@ -830,7 +833,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Criação de Assinatura no Asaas. Teste de 7 dias: UM por empresa e SÓ
-    // no cartão (`lib/teste-gratis.ts`). Pix, boleto, recontratação ou documento
+    // no cartão (`lib/teste-gratis.ts`). Pix, recontratação ou documento
     // que já contratou em outra organização pagam a primeira cobrança no ato.
     const { data: mesmasEmpresas, error: historicoError } = await supabase
       .from("organizations")
@@ -938,6 +941,7 @@ export async function POST(req: NextRequest) {
       asaas_customer_id: asaasCustomerId,
       asaas_subscription_id: subscription.id,
       asaas_payment_id: null,
+      billing_type: billingType,
       status: initialStatus,
       current_period_start: now.toISOString(),
       current_period_end: expiresAt,
@@ -973,25 +977,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 7. Dados de pagamento para PIX ou Boleto
+    // Conta nova: o CRM manda o "confirme seu e-mail" na hora, mesmo que a pessoa
+    // feche a página. Só aqui, com a conta firme (antes ela ainda pode ser
+    // desfeita). É cortesia: se falhar, a tela de entrada do CRM manda o link.
+    if (contaNovaId) {
+      try {
+        await supabase.rpc("emit_event", {
+          p_event_type: "conta.a_confirmar",
+          p_entity_kind: "organization",
+          p_entity_id: targetOrgId,
+          p_payload: { user_id: contaNovaId },
+          p_metadata: { source: "checkout" },
+          p_organization_id: targetOrgId,
+        });
+      } catch {
+        // sem aviso; o link sai no primeiro acesso
+      }
+    }
+
+    // 7. Dados de pagamento para Pix
     let pixQrCode: string | null = null;
     let pixPayload: string | null = null;
-    let boletoUrl: string | null = null;
     let firstPaymentId = subscription.id;
 
-    if (billingType === "PIX" || billingType === "BOLETO") {
+    if (billingType === "PIX") {
       try {
         const paymentsRes = await getSubscriptionPayments(subscription.id);
         const firstPay = paymentsRes?.data?.[0];
         if (firstPay?.id) {
           firstPaymentId = firstPay.id;
-          if (billingType === "PIX") {
-            const qr = await getPixQrCode(firstPay.id);
-            pixQrCode = qr.encodedImage;
-            pixPayload = qr.payload;
-          } else if (billingType === "BOLETO") {
-            boletoUrl = firstPay.bankSlipUrl || firstPay.invoiceUrl || null;
-          }
+          const qr = await getPixQrCode(firstPay.id);
+          pixQrCode = qr.encodedImage;
+          pixPayload = qr.payload;
         }
       } catch {
         // O contrato já foi criado. Não repetir cobrança por falha dos detalhes.
@@ -1006,7 +1023,6 @@ export async function POST(req: NextRequest) {
       payment_id: firstPaymentId,
       pixQrCode,
       pixPayload,
-      boletoUrl,
       status: initialStatus,
       seats,
       value,

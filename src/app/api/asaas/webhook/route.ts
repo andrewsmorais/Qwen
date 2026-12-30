@@ -114,10 +114,15 @@ export async function POST(req: NextRequest) {
           contracted_at: new Date().toISOString(),
           price_source: "catalogo",
           limites_personalizados: null,
+          recursos_desligados: [],
         });
       }
       if (typeof event.payment.id === "string")
         update.asaas_payment_id = event.payment.id;
+      // A forma do pagamento que entrou vale daqui em diante (o CRM só avisa o
+      // vencimento de quem paga por Pix).
+      const forma = event.payment.billingType;
+      if (forma === "PIX" || forma === "CREDIT_CARD") update.billing_type = forma;
     } else if (evento === "PAYMENT_OVERDUE") {
       if (typeof dueDate !== "string")
         return NextResponse.json(
@@ -368,6 +373,7 @@ async function tratarCobrancaDeTroca(evento: unknown, pagamentoId: string) {
       price_source: "catalogo",
       // Números combinados de um Escala por proposta não sobrevivem à troca.
       limites_personalizados: null,
+      recursos_desligados: [],
       // Guardada para o estorno ou a contestação dela suspenderem a conta.
       troca_aplicada_pagamento_id: pagamentoId,
       updated_at: new Date().toISOString(),

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "ChatAI Online",
     title: "ChatAI Online | CRM com IA para WhatsApp que vende por você",
     description:
-      "Atenda centenas de clientes no WhatsApp com IA treinada no DNA do seu negócio. Qualifique leads, envie Pix e feche vendas 24h por dia.",
+      "Atenda vários clientes ao mesmo tempo no WhatsApp com IA treinada no DNA do seu negócio. Qualifique leads, envie Pix e feche vendas 24h por dia.",
     // 1200×630, o tamanho que WhatsApp, Google e redes sociais pedem.
     images: [IMAGEM_DE_COMPARTILHAMENTO],
   },
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     images: [IMAGEM_DE_COMPARTILHAMENTO],
     title: "ChatAI Online | CRM com IA para WhatsApp que vende por você",
     description:
-      "Atenda centenas de clientes no WhatsApp com IA treinada no DNA do seu negócio. Qualifique leads, envie Pix e feche vendas 24h por dia.",
+      "Atenda vários clientes ao mesmo tempo no WhatsApp com IA treinada no DNA do seu negócio. Qualifique leads, envie Pix e feche vendas 24h por dia.",
   },
   robots: {
     index: true,

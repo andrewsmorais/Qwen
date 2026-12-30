@@ -6,7 +6,7 @@ import { PLANOS, type Plano } from "@/lib/planos";
  * `llms.txt`, `/ai/*.json`) é gerado DAQUI — mudar o texto de um plano muda os
  * dois juntos, e nenhum robô cita preço ou recurso que a página não mostra.
  *
- * Os quatro números em destaque de cada card são o limite que o CRM conta e
+ * Os números em destaque de cada card são o limite que o CRM conta e
  * barra (`lib/billing/catalogo.ts` no DeskcommCRM): mudar aqui sem mudar lá
  * vende uma coisa e entrega outra.
  */
@@ -27,26 +27,24 @@ export const CARDS: CardDoPlano[] = [
     slug: "essencial",
     tag: "Organiza",
     descricao: "Para organizar atendimento, CRM e IA em uma única operação.",
-    rotuloDaLista: "Recursos incluídos",
+    rotuloDaLista: "O que vem no plano",
     principais: [
       "2 números de WhatsApp",
       "1 agente de IA",
       "1 chatbot",
       "CRM com 2 funis",
+      "2 usuários na equipe",
     ],
     recursos: [
-      "Agendamento pela IA e pelo chatbot",
-      "Agenda com Google Meet e aviso no seu WhatsApp",
-      "Chatbot completo com modelos prontos",
-      "Recuperação de carrinho e Pix das lojas (Shopify, Yampi, Kiwify…)",
+      "Agendamento com aviso no WhatsApp",
+      "Chatbot com modelos prontos",
+      "Recuperação de carrinho e Pix das lojas",
+      "Cobrança pelo agente, direto na sua conta",
+      "Caixa de entrada e chat da equipe",
       "Respostas rápidas com foto e áudio",
-      "Caixa de entrada compartilhada e chat da equipe",
-      "Radar de conversas e painel ao vivo",
-      "Base de conhecimento para a IA",
-      "IA que entende áudio e foto",
-      "IA passa a conversa para o atendente",
-      "Chat no site e aplicativo no celular",
-      "Relatórios essenciais",
+      "Distribuição de leads por número e por time",
+      "Relatórios completos e metas",
+      "Permissões, telefone oculto e auditoria",
     ],
   },
   {
@@ -60,6 +58,7 @@ export const CARDS: CardDoPlano[] = [
       "2 agentes de IA",
       "2 chatbots",
       "CRM com 4 funis",
+      "4 usuários na equipe",
     ],
     recursos: [
       "Chatbot avançado",
@@ -68,31 +67,23 @@ export const CARDS: CardDoPlano[] = [
       "IA que responde em grupos",
       "Automações com e-mail, foto e aviso à equipe",
       "Comandas e propostas",
-      "Distribuição automática de leads",
       "Skills e processos para agentes de IA",
       "API e Webhooks",
-      "Relatórios completos e metas",
     ],
   },
   {
     slug: "escala",
     tag: "Automatiza e integra",
-    descricao: "Para operações com muitos contatos, equipe maior e controle avançado.",
+    descricao: "Para operações com muitos contatos e equipe maior.",
     rotuloDaLista: "Tudo do Impulso, mais:",
     principais: [
       "6 números de WhatsApp",
       "3 agentes de IA",
       "3 chatbots",
       "CRM com 6 funis",
+      "6 usuários na equipe",
     ],
-    recursos: [
-      "Distribuição por número e por time",
-      "Permissões avançadas e telefone oculto",
-      "Logs e auditoria",
-      "IA ligada ao banco de dados do seu sistema",
-      "Marca própria",
-      "Atendimento prioritário",
-    ],
+    recursos: [],
   },
 ];
 
@@ -149,7 +140,7 @@ const RESPOSTA_DO_PRECO =
   `Impulso por ${brl(PLANOS.impulso.price_monthly)} por mês e Escala por ` +
   `${brl(PLANOS.escala.price_monthly)} por mês. No trimestral há 10% ` +
   "de desconto e no anual, 20%. Os três começam com 7 dias grátis no cartão de crédito (sem cobrança " +
-  "durante o teste) e se contratam direto na página; no Pix ou boleto, a primeira cobrança é na hora.";
+  "durante o teste) e se contratam direto na página; no Pix, a primeira cobrança é na hora.";
 
 /** As perguntas frequentes da página — a mesma lista vira o FAQPage do JSON-LD. */
 export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
@@ -175,19 +166,19 @@ export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
 },
 {
    q: "Preciso ter conhecimento técnico ou saber programar?",
-   a: "Definitivamente não. Nossa plataforma é totalmente visual e intuitiva. Além disso, nossa equipe está sempre disponível para te ajudar em qualquer etapa da configuração."
+   a: "Definitivamente não. Nossa plataforma é totalmente visual e intuitiva. E, se travar em alguma etapa, você chama o nosso suporte pelo WhatsApp ou por e-mail."
 },
 {
    q: "A IA funciona para processos de vendas mais complexos?",
-   a: "Sim, a IA aprende com seus materiais (site, PDFs, FAQs) e se adapta ao seu negócio. Para vendas muito complexas, ela pode atuar qualificando o lead e agendando para um humano finalizar."
+   a: "Sim, a IA aprende com seus materiais (PDFs, textos, planilhas em CSV e perguntas frequentes) e se adapta ao seu negócio. Para vendas muito complexas, ela pode atuar qualificando o lead e agendando para um humano finalizar."
 },
 {
    q: "O ChatAI Online se integra com Shopify, Yampi, CartPanda, WooCommerce ou Wix?",
-   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e cada carrinho abandonado, Pix ou boleto gerado e pedido pago entra sozinho no CRM, com o produto, o valor e o link do checkout. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart e Cakto, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
+   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e os avisos que ela manda entram sozinhos no CRM, com o produto e o valor. Shopify e Yampi avisam o carrinho abandonado e os pedidos; CartPanda e WooCommerce avisam os pedidos. No Wix, a ligação é feita pelas Automações do Wix. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart, Cakto e Kirvano, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
  },
  {
    q: "O agente de IA pode cobrar o cliente? Com quais bancos?",
-   a: "Sim. Você conecta a sua própria conta do Asaas, do Mercado Pago ou da InfinitePay, o agente gera a cobrança na conversa e o dinheiro cai direto na sua conta. Para quem vende na Kiwify, Cakto, Hotmart ou Kirvano, ou cobra por link da Stone ou da Ton, você cadastra o link de cada produto e o agente envia o link certo. Na Kirvano, na Stone e na Ton, a confirmação do pagamento é feita por você."
+   a: "Sim. Você conecta a sua própria conta do Asaas, do Mercado Pago ou da InfinitePay, o agente gera a cobrança na conversa e o dinheiro cai direto na sua conta. Para quem vende na Kiwify, Cakto, Hotmart ou Kirvano, ou cobra por link da Stone ou da Ton, você cadastra o link de cada produto e o agente envia o link certo. Na Stone e na Ton, a confirmação do pagamento é feita por você."
 },
 {
    q: "Dá para saber qual campanha do Facebook, Google, TikTok, Pinterest ou Taboola trouxe a venda?",
@@ -204,17 +195,17 @@ export const SEGMENTOS: { titulo: string; texto: string }[] = [
   {
     titulo: "Barbearias, Salões de Beleza e Estética",
     texto:
-      "Atendimento instantâneo com envio de catálogo de serviços e valores. Agendamento automático com horários disponíveis da equipe sem conflito de agenda. Lembretes preventivos de horário para zerar faltas e desistências.",
+      "Atendimento instantâneo com envio de catálogo de serviços e valores. Agendamento automático com horários disponíveis da equipe sem conflito de agenda. Lembretes de horário para diminuir faltas e desistências.",
   },
   {
     titulo: "Comércio, Lojas e Varejo Local",
     texto:
-      "Envio ágil de fotos de produtos, variações, tamanhos e valores. Resposta imediata para conferência de estoque, formas de pagamento e frete/entrega. Organização de pedidos com dados prontos para faturamento e envio.",
+      "Envio ágil de fotos de produtos, variações, tamanhos e valores. Resposta imediata sobre disponibilidade, formas de pagamento e as regras de entrega que você cadastrou. Organização de pedidos com dados prontos para faturamento e envio.",
   },
   {
     titulo: "Clínicas, Consultórios e Especialistas",
     texto:
-      "Triagem inicial de pacientes e direcionamento por tipo de consulta ou procedimento. Informações precisas sobre preparo de exames, localização e convênios aceitos. Organização de listas de espera para encaixes rápidos.",
+      "Triagem inicial de pacientes e direcionamento por tipo de consulta ou procedimento. Informações precisas sobre preparo de exames, localização e convênios aceitos. Marcação, confirmação e remarcação de consultas pelo WhatsApp.",
   },
   {
     titulo: "Prestadores de Serviços e Manutenção",

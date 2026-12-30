@@ -19,7 +19,7 @@ export default function TermosPage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Termos de Uso e Condições de Serviço</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 24 de dezembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 25 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -48,7 +48,7 @@ export default function TermosPage() {
             <strong className="text-slate-900">2.1.</strong> Para usar o ChatAI Online é preciso fazer um cadastro com informações verdadeiras e completas. O USUÁRIO declara ter capacidade legal para contratar (ou representar a empresa que contrata) e é responsável por manter sua senha em sigilo e por tudo o que for feito com a sua conta.
           </p>
           <p>
-            <strong className="text-slate-900">2.2.</strong> Os planos Essencial, Impulso e Escala incluem <strong className="text-slate-900">7 (sete) dias de teste grátis</strong>, com os recursos do plano escolhido, quando a forma de pagamento é o cartão de crédito. No cartão, não há cobrança durante o teste e a primeira cobrança ocorre ao fim dos 7 dias. Em Pix ou boleto não há teste grátis: a fatura é gerada na contratação com vencimento no mesmo dia, e o acesso é liberado assim que o pagamento for confirmado.
+            <strong className="text-slate-900">2.2.</strong> Os planos Essencial, Impulso e Escala incluem <strong className="text-slate-900">7 (sete) dias de teste grátis</strong>, com os recursos do plano escolhido, quando a forma de pagamento é o cartão de crédito. No cartão, não há cobrança durante o teste e a primeira cobrança ocorre ao fim dos 7 dias. No Pix não há teste grátis: a fatura é gerada na contratação com vencimento no mesmo dia, e o acesso é liberado assim que o pagamento for confirmado.
           </p>
           <p>
             <strong className="text-slate-900">2.3.</strong> Se o pagamento não for confirmado ao fim do teste, o acesso é suspenso. O USUÁRIO pode cancelar antes do fim do teste para não ser cobrado.
@@ -60,13 +60,13 @@ export default function TermosPage() {
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">3. Estrutura de Preços, Planos e Faturamento</h2>
           <p><strong className="text-slate-900">3.1.</strong> O serviço é disponibilizado mediante os seguintes níveis de planos comerciais divulgados na página oficial:</p>
           <ul className="list-disc pl-6 space-y-3 mt-4 text-slate-700">
-            <li><strong className="text-slate-900 font-semibold">Plano Essencial:</strong> 2 conexões de WhatsApp por QR code, 1 Agente de IA, 1 chatbot ligado, 2 funis e até 2 usuários, com agendamento pela IA e pelo chatbot.</li>
-            <li><strong className="text-slate-900 font-semibold">Plano Impulso:</strong> 4 conexões de WhatsApp por QR code, 2 Agentes de IA, 2 chatbots ligados, 4 funis e até 4 usuários, com chatbot avançado, follow-up automático, distribuição automática de leads, API e webhooks.</li>
-            <li><strong className="text-slate-900 font-semibold">Plano Escala:</strong> 6 conexões de WhatsApp por QR code, 3 Agentes de IA, 3 chatbots ligados, 6 funis e até 6 usuários, com distribuição por número e por time, permissões avançadas, logs e auditoria e marca própria. Contratado pela página oficial, como os demais planos. Quantidades acima dessas podem ser combinadas em proposta à parte.</li>
+            <li><strong className="text-slate-900 font-semibold">Plano Essencial:</strong> 2 conexões de WhatsApp por QR code, 1 Agente de IA, 1 chatbot ligado, 2 funis e até 2 usuários, com agendamento pela IA e pelo chatbot, recuperação de vendas das lojas, distribuição de leads por número e por time, relatórios completos, permissões avançadas e logs de auditoria.</li>
+            <li><strong className="text-slate-900 font-semibold">Plano Impulso:</strong> 4 conexões de WhatsApp por QR code, 2 Agentes de IA, 2 chatbots ligados, 4 funis e até 4 usuários, com tudo do Essencial e mais: chatbot avançado, follow-up automático, agente que organiza o CRM, IA em grupos, automações, comandas e propostas, skills, API e webhooks.</li>
+            <li><strong className="text-slate-900 font-semibold">Plano Escala:</strong> 6 conexões de WhatsApp por QR code, 3 Agentes de IA, 3 chatbots ligados, 6 funis e até 6 usuários, com tudo do Impulso. Contratado pela página oficial, como os demais planos. Quantidades acima dessas podem ser combinadas em proposta à parte.</li>
             <li><strong className="text-slate-900 font-semibold">Extras cobrados à parte:</strong> prospecção automática de empresas, ligações por IA, respostas da IA em áudio e conexão pela API oficial do WhatsApp (Meta) não fazem parte de nenhum plano. São contratados à parte, com a CONTRATADA. As mensagens cobradas pela Meta são pagas pelo USUÁRIO diretamente à Meta.</li>
           </ul>
           <p>
-            <strong className="text-slate-900">3.2. Periodicidade e Faturamento:</strong> As contratações operam no modelo pré-pago (mensal, trimestral ou anual), com preço fixo por plano, que já inclui os usuários indicados em cada plano. O uso de IA não tem limite contratado e está sujeito a uso justo: consumo muito acima do normal de uma operação do porte do plano pode ser tratado com o USUÁRIO. O acesso é liberado mediante confirmação do meio de pagamento (Pix, Cartão de Crédito ou Boleto Bancário).
+            <strong className="text-slate-900">3.2. Periodicidade e Faturamento:</strong> As contratações operam no modelo pré-pago (mensal, trimestral ou anual), com preço fixo por plano, que já inclui os usuários indicados em cada plano. O uso de IA não tem limite contratado e está sujeito a uso justo: consumo muito acima do normal de uma operação do porte do plano pode ser tratado com o USUÁRIO. O acesso é liberado mediante confirmação do meio de pagamento (Pix ou Cartão de Crédito).
           </p>
           <p>
             <strong className="text-slate-900">3.3. Renovação Automática:</strong> As assinaturas são renovadas de forma automática ao término de cada ciclo (30 dias para planos mensais, 90 dias para trimestrais ou 365 dias para anuais), sendo o valor debitado no método de pagamento cadastrado, salvo manifestação expressa de cancelamento antes da data de renovação.

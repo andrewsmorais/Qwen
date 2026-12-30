@@ -54,7 +54,7 @@ export const GUIAS: Guia[] = [
             tipo: "lista",
             numerada: true,
             itens: [
-              "A pessoa sai do checkout, ou gera um Pix ou boleto e não paga.",
+              "A pessoa sai do checkout, ou gera um Pix e não paga.",
               "A loja avisa o ChatAI Online por um endereço (webhook) que você cola uma vez no painel dela.",
               "A pessoa entra no funil, na etapa Carrinho abandonado ou Aguardando pagamento, com o produto e o link do checkout.",
               "O lembrete sai sozinho pelo WhatsApp.",
@@ -76,7 +76,7 @@ export const GUIAS: Guia[] = [
             colunas: ["Situação", "Primeira mensagem", "Última mensagem"],
             linhas: [
               ["Carrinho abandonado", "30 minutos depois", "Cerca de 20 horas depois da primeira"],
-              ["Pix ou boleto não pago", "15 minutos depois", "Cerca de 20 horas depois da primeira"],
+              ["Pix não pago", "15 minutos depois", "Cerca de 20 horas depois da primeira"],
               ["Pagamento confirmado", "Na hora", "Não há segunda mensagem"],
             ],
           },
@@ -96,10 +96,10 @@ export const GUIAS: Guia[] = [
             linhas: [
               ["Shopify", "Sim", "Sim"],
               ["Yampi", "Sim", "Sim"],
-              ["CartPanda", "Sim", "Sim"],
-              ["Kiwify e Cakto", "Sim", "Sim"],
+              ["CartPanda", "Não: a loja não envia esse aviso", "Sim"],
+              ["Kiwify, Cakto e Kirvano", "Sim", "Sim"],
               ["WooCommerce", "Não: a loja não envia esse aviso", "Sim"],
-              ["Hotmart", "Não", "Sim, com Pix, boleto e compra vencida"],
+              ["Hotmart", "Não", "Sim, com Pix e compra vencida"],
               ["Wix", "Pelas Automações do Wix", "Pelas Automações do Wix"],
               ["Nuvemshop", "Em breve", "Em breve"],
             ],
