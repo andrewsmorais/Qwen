@@ -39,6 +39,7 @@ export const CARDS: CardDoPlano[] = [
       "Agendamento com aviso no WhatsApp",
       "Chatbot com modelos prontos",
       "Recuperação de carrinho e Pix das lojas",
+      "Cobrança pelo agente, direto na sua conta",
       "Caixa de entrada e chat da equipe",
       "Respostas rápidas com foto e áudio",
       "Distribuição de leads por número e por time",
@@ -173,11 +174,11 @@ export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
 },
 {
    q: "O ChatAI Online se integra com Shopify, Yampi, CartPanda, WooCommerce ou Wix?",
-   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e os avisos que ela manda entram sozinhos no CRM, com o produto e o valor. Shopify e Yampi avisam o carrinho abandonado e os pedidos; CartPanda e WooCommerce avisam os pedidos. No Wix, a ligação é feita pelas Automações do Wix. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart e Cakto, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
+   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e os avisos que ela manda entram sozinhos no CRM, com o produto e o valor. Shopify e Yampi avisam o carrinho abandonado e os pedidos; CartPanda e WooCommerce avisam os pedidos. No Wix, a ligação é feita pelas Automações do Wix. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart, Cakto e Kirvano, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
  },
  {
    q: "O agente de IA pode cobrar o cliente? Com quais bancos?",
-   a: "Sim. Você conecta a sua própria conta do Asaas, do Mercado Pago ou da InfinitePay, o agente gera a cobrança na conversa e o dinheiro cai direto na sua conta. Para quem vende na Kiwify, Cakto, Hotmart ou Kirvano, ou cobra por link da Stone ou da Ton, você cadastra o link de cada produto e o agente envia o link certo. Na Kirvano, na Stone e na Ton, a confirmação do pagamento é feita por você."
+   a: "Sim. Você conecta a sua própria conta do Asaas, do Mercado Pago ou da InfinitePay, o agente gera a cobrança na conversa e o dinheiro cai direto na sua conta. Para quem vende na Kiwify, Cakto, Hotmart ou Kirvano, ou cobra por link da Stone ou da Ton, você cadastra o link de cada produto e o agente envia o link certo. Na Stone e na Ton, a confirmação do pagamento é feita por você."
 },
 {
    q: "Dá para saber qual campanha do Facebook, Google, TikTok, Pinterest ou Taboola trouxe a venda?",

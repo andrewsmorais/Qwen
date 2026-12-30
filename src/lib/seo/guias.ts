@@ -97,7 +97,7 @@ export const GUIAS: Guia[] = [
               ["Shopify", "Sim", "Sim"],
               ["Yampi", "Sim", "Sim"],
               ["CartPanda", "Não: a loja não envia esse aviso", "Sim"],
-              ["Kiwify e Cakto", "Sim", "Sim"],
+              ["Kiwify, Cakto e Kirvano", "Sim", "Sim"],
               ["WooCommerce", "Não: a loja não envia esse aviso", "Sim"],
               ["Hotmart", "Não", "Sim, com Pix e compra vencida"],
               ["Wix", "Pelas Automações do Wix", "Pelas Automações do Wix"],

@@ -480,7 +480,7 @@ export default function Home() {
                        { name: 'Kiwify', faz: 'Link, vendas e carrinho', logo: 'https://kiwify.com.br/_astro/logo.Bi70aw49.svg' },
                        { name: 'Hotmart', faz: 'Link, vendas e Pix', logo: 'https://hotmart.com/static/app-hotmart-next/images/icons/apple-touch-icon.png' },
                        { name: 'Cakto', faz: 'Link, vendas e carrinho', logo: 'https://www.cakto.com.br/favicon.svg' },
-                       { name: 'Kirvano', faz: 'Link do produto', logo: 'https://kirvano.com/apple-touch-icon.png' },
+                       { name: 'Kirvano', faz: 'Link, vendas e carrinho', logo: 'https://kirvano.com/apple-touch-icon.png' },
                        { name: 'Stone', faz: 'Link (confirmação manual)', larga: true, logo: 'https://martech-web-cdn.stone.com.br/image-service/incoming/stone/23044f5f-bd46-46d5-a09e-b147e7f36296/Logos-Rebrand.png' },
                        { name: 'Ton', faz: 'Link (confirmação manual)', larga: true, logo: 'https://martech-web-cdn.stone.com.br/incoming/ton/a275c9e3-2f24-4ea3-8477-69d5d6daebfe/logo-ton-rebranding-verde-escuro.svg' },
                     ],
