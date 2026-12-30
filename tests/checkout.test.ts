@@ -606,6 +606,19 @@ describe("cartão recusado numa conta NOVA desfaz tudo (auditoria run-7, 20/12/2
     expect(tabelas).toContain("organizations");
     expect(m.criar).not.toHaveBeenCalled();
   });
+  it("conta nova: avisa o CRM para mandar a confirmação de e-mail na hora", async () => {
+    m.createUser.mockResolvedValue({ data: { user: { id: "usuario-novo" } }, error: null });
+    m.customer.mockResolvedValue({ id: "cus_novo" });
+    const res = await checkout(request(novo(), {}));
+    expect(res.status).toBe(200);
+    const avisos = m.rpcs.filter((r) => r.args.p_event_type === "conta.a_confirmar");
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]!.args.p_payload).toEqual({ user_id: "usuario-novo" });
+  });
+  it("controle: quem já tinha conta não recebe outro pedido de confirmação", async () => {
+    expect((await checkout(request(cartao))).status).toBe(200);
+    expect(m.rpcs.filter((r) => r.args.p_event_type === "conta.a_confirmar")).toHaveLength(0);
+  });
   it("controle: conta que JÁ existia (logada) não é apagada quando o cartão é recusado", async () => {
     m.tokenize.mockRejectedValueOnce(new Error("recusado"));
     const res = await checkout(request(cartao));

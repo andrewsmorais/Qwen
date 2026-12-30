@@ -398,8 +398,8 @@ export function CheckoutModal({
             </p>
             {!organizationId && (
               <p className="text-slate-600 mb-8 -mt-4">
-                No primeiro acesso, vamos enviar um link para o seu e-mail.
-                Abra-o para confirmar que o e-mail é seu e liberar a entrada.
+                Enviamos um link de confirmação para o seu e-mail. Abra-o para
+                liberar a entrada. Não achou? Olhe também o spam.
               </p>
             )}
             <div className="flex items-center justify-center gap-2 text-indigo-600 font-medium">

@@ -272,6 +272,7 @@ export async function POST(req: NextRequest) {
     // empresa e cliente do Asaas com o e-mail de outra pessoa — o checkout
     // servia para testar cartão alheio e ainda deixava o rastro em nome dela.
     let desfazerContaNova: (() => Promise<void>) | null = null;
+    let contaNovaId: string | null = null;
     let targetOrgId = body.organization_id
       ? String(body.organization_id).trim()
       : null;
@@ -605,6 +606,7 @@ export async function POST(req: NextRequest) {
       }
 
       targetOrgId = newOrgId;
+      contaNovaId = newUserId;
       desfazerContaNova = async () => {
         await supabase.from("organizations").delete().eq("id", newOrgId);
         await desfazerConta();
@@ -973,6 +975,24 @@ export async function POST(req: NextRequest) {
         },
         { status: 503 },
       );
+    }
+
+    // Conta nova: o CRM manda o "confirme seu e-mail" na hora, mesmo que a pessoa
+    // feche a página. Só aqui, com a conta firme (antes ela ainda pode ser
+    // desfeita). É cortesia: se falhar, a tela de entrada do CRM manda o link.
+    if (contaNovaId) {
+      try {
+        await supabase.rpc("emit_event", {
+          p_event_type: "conta.a_confirmar",
+          p_entity_kind: "organization",
+          p_entity_id: targetOrgId,
+          p_payload: { user_id: contaNovaId },
+          p_metadata: { source: "checkout" },
+          p_organization_id: targetOrgId,
+        });
+      } catch {
+        // sem aviso; o link sai no primeiro acesso
+      }
     }
 
     // 7. Dados de pagamento para Pix
