@@ -169,11 +169,11 @@ export const PERGUNTAS_FREQUENTES: { q: string; a: string }[] = [
 },
 {
    q: "A IA funciona para processos de vendas mais complexos?",
-   a: "Sim, a IA aprende com seus materiais (site, PDFs, FAQs) e se adapta ao seu negócio. Para vendas muito complexas, ela pode atuar qualificando o lead e agendando para um humano finalizar."
+   a: "Sim, a IA aprende com seus materiais (PDFs, textos, planilhas em CSV e perguntas frequentes) e se adapta ao seu negócio. Para vendas muito complexas, ela pode atuar qualificando o lead e agendando para um humano finalizar."
 },
 {
    q: "O ChatAI Online se integra com Shopify, Yampi, CartPanda, WooCommerce ou Wix?",
-   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e cada carrinho abandonado, Pix gerado, cartão recusado e pedido pago entra sozinho no CRM, com o produto, o valor e o link do checkout. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart e Cakto, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
+   a: "Sim, em todos os planos. Você cola o endereço do ChatAI na tela de webhooks da sua loja, e os avisos que ela manda entram sozinhos no CRM, com o produto e o valor. Shopify e Yampi avisam o carrinho abandonado e os pedidos; CartPanda e WooCommerce avisam os pedidos. No Wix, a ligação é feita pelas Automações do Wix. Um follow-up chama o cliente no WhatsApp para recuperar a venda: no Essencial, com mensagem pronta; a partir do Impulso, também com a mensagem escrita pela IA. Kiwify, Hotmart e Cakto, que são plataformas de pagamento e de afiliados, se conectam do mesmo jeito, pelo webhook. A Nuvemshop está em breve."
  },
  {
    q: "O agente de IA pode cobrar o cliente? Com quais bancos?",
@@ -199,12 +199,12 @@ export const SEGMENTOS: { titulo: string; texto: string }[] = [
   {
     titulo: "Comércio, Lojas e Varejo Local",
     texto:
-      "Envio ágil de fotos de produtos, variações, tamanhos e valores. Resposta imediata para conferência de estoque, formas de pagamento e frete/entrega. Organização de pedidos com dados prontos para faturamento e envio.",
+      "Envio ágil de fotos de produtos, variações, tamanhos e valores. Resposta imediata sobre disponibilidade, formas de pagamento e as regras de entrega que você cadastrou. Organização de pedidos com dados prontos para faturamento e envio.",
   },
   {
     titulo: "Clínicas, Consultórios e Especialistas",
     texto:
-      "Triagem inicial de pacientes e direcionamento por tipo de consulta ou procedimento. Informações precisas sobre preparo de exames, localização e convênios aceitos. Organização de listas de espera para encaixes rápidos.",
+      "Triagem inicial de pacientes e direcionamento por tipo de consulta ou procedimento. Informações precisas sobre preparo de exames, localização e convênios aceitos. Marcação, confirmação e remarcação de consultas pelo WhatsApp.",
   },
   {
     titulo: "Prestadores de Serviços e Manutenção",

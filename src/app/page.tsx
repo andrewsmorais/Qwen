@@ -139,7 +139,7 @@ export default function Home() {
                   IA treinada com o DNA do seu negócio
                 </h3>
                 <p className="text-slate-500 leading-relaxed text-sm mb-6">
-                  Faça upload de PDFs, site e documentos. Em minutos, sua IA sabe tudo sobre seus produtos, preços e políticas como seu melhor vendedor.
+                  Envie seus PDFs, textos e planilhas em CSV. Em minutos, sua IA sabe tudo sobre seus produtos, preços e políticas como seu melhor vendedor.
                 </p>
                 <div className="h-40 bg-slate-50/50 rounded-xl border border-slate-100 flex flex-col items-center justify-center p-5 relative overflow-hidden space-y-4 mt-auto">
                    <div className="flex gap-3">
@@ -148,8 +148,8 @@ export default function Home() {
                          catalogo.pdf
                       </div>
                       <div className="bg-white border border-slate-200 text-slate-600 shadow-sm text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2">
-                         <div className="w-4 h-4 rounded bg-green-100 flex items-center justify-center text-[8px] font-bold text-green-800">XLS</div>
-                         precos.xlsx
+                         <div className="w-4 h-4 rounded bg-green-100 flex items-center justify-center text-[8px] font-bold text-green-800">CSV</div>
+                         precos.csv
                       </div>
                    </div>
                    <div className="flex items-center gap-2 text-indigo-700 bg-indigo-50 px-4 py-2 rounded-full shadow-sm border border-indigo-100 text-xs font-bold mt-2">
@@ -205,7 +205,7 @@ export default function Home() {
                 
                 <ul className="space-y-4">
                   {[
-                    { title: "Vendas Diretas & E-commerce:", text: "Envia fotos de produtos, calcula fretes, recomenda itens e prepara o fechamento. Checkout nativo na conversa: em breve." },
+                    { title: "Vendas Diretas & E-commerce:", text: "Envia fotos de produtos, informa preço e disponibilidade, recomenda itens e manda o link de pagamento na conversa." },
                     { title: "Suporte & Dúvidas Rápidas:", text: "Responde sobre horários, políticas de troca, endereços e informações técnicas sem deixar o cliente em espera." },
                     { title: "Agendamento Automático:", text: "Bloqueia horários e organiza a rotina de barbearias, salões, clínicas de estética e consultórios." },
                     { title: "Qualificação de Orçamentos:", text: "Filtra leads para prestadores de serviços, oficinas, corretores e advogados antes do atendimento humano." }
@@ -220,7 +220,7 @@ export default function Home() {
                 </ul>
                 
                 <div className="mt-10">
-                  <Link href={CRM_URL} className="text-indigo-600 font-semibold hover:text-indigo-700 flex items-center gap-2 transition-colors">
+                  <Link href="#precos" className="text-indigo-600 font-semibold hover:text-indigo-700 flex items-center gap-2 transition-colors">
                     Conheça todas as funcionalidades <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -239,7 +239,7 @@ export default function Home() {
                       </div>
                       <div className="bg-[#d9fdd3] p-3 rounded-2xl rounded-tr-sm shadow-sm text-sm self-end max-w-[80%] relative">
                         <div className="font-semibold text-indigo-600 text-xs mb-1">IA Assistente</div>
-                        Aceitamos Pix, Cartão de Crédito em até 12x e Boleto. Posso te conectar com um atendente para fechar seu pedido agora?
+                        Aceitamos Pix e cartão de crédito em até 12x. Posso te conectar com um atendente para fechar seu pedido agora?
                       </div>
                       <div className="bg-white p-3 rounded-2xl rounded-tl-sm shadow-sm text-sm self-start max-w-[80%]">
                         Pode sim!
@@ -281,7 +281,7 @@ export default function Home() {
                <div className="flex-1 order-1 md:order-2">
                   <h3 className="text-xl md:text-2xl font-bold mb-3 md:mb-4 tracking-tight">Conhecimento</h3>
                   <p className="text-sm md:text-base text-slate-500 leading-relaxed">
-                    Alimente a IA com o conhecimento da sua empresa. Basta arrastar arquivos PDF, documentos de texto ou colar o link do seu site. Em poucos segundos a IA já sabe tudo sobre você.
+                    Alimente a IA com o conhecimento da sua empresa. Basta enviar PDFs, arquivos de texto ou planilhas em CSV, ou colar as informações do seu negócio. Em poucos segundos a IA já sabe tudo sobre você.
                   </p>
                </div>
             </div>
@@ -424,7 +424,7 @@ export default function Home() {
                  Em todos os planos
               </span>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                 Integração com Shopify, Nuvemshop, Yampi e as lojas que mais vendem
+                 Integração com Shopify, Yampi, WooCommerce e outras lojas
               </h2>
               <p className="text-base md:text-lg text-slate-300 mb-12 max-w-3xl mx-auto">
                  Conecte sua loja e o ChatAI Online recupera a venda pelo WhatsApp: carrinho abandonado, Pix gerado e não pago, cartão recusado, e o pedido pago marcado no funil
@@ -463,7 +463,7 @@ export default function Home() {
                        { name: 'Shopify', domain: 'shopify.com', faz: 'Carrinho e pedidos' },
                        { name: 'Nuvemshop', domain: 'nuvemshop.com.br', faz: 'Carrinho e pedidos', badge: 'Em breve' },
                        { name: 'Yampi', domain: 'yampi.com.br', faz: 'Carrinho e pedidos' },
-                       { name: 'CartPanda', domain: 'cartpanda.com', faz: 'Carrinho e pedidos' },
+                       { name: 'CartPanda', domain: 'cartpanda.com', faz: 'Pedidos' },
                        { name: 'WooCommerce', domain: 'woocommerce.com', faz: 'Pedidos' },
                        { name: 'Wix', domain: 'wix.com', faz: 'Pedidos' },
                     ],
@@ -534,11 +534,11 @@ export default function Home() {
                <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
                   <ul className="space-y-6">
                      {[
-                        "Follow-up automático com quem já conversou com você, sem disparo em massa",
+                        "Follow-up automático com quem já conversou com você, sem disparo em massa (a partir do Impulso)",
                         "Múltiplos atendentes humanos no mesmo número com agente AI",
                         "Relatórios avançados e métricas de conversão, com a venda devolvida aos anúncios da Meta, Google Ads, TikTok, Pinterest e Taboola",
                         "Tags, etiquetas e organização visual em Kanban (Funil)",
-                        "Integração com Shopify, Yampi, CartPanda, WooCommerce e Wix: carrinho abandonado e Pix gerado viram recuperação no WhatsApp"
+                        "Integração com Shopify, Yampi, CartPanda, WooCommerce e Wix: o pedido que não foi pago vira recuperação no WhatsApp"
                      ].map((item, i) => (
                         <li key={i} className="flex items-center gap-4">
                            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
