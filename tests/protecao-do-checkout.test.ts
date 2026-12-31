@@ -105,6 +105,8 @@ describe("um teste grátis por empresa, e só no cartão", () => {
     const agora = new Date("2026-11-11T12:00:00Z");
     expect(primeiraCobranca(true, agora)).toBe("2026-11-18");
     expect(primeiraCobranca(false, agora)).toBe("2026-11-11");
+    // 21h30 em Brasília: em UTC já é o dia seguinte.
+    expect(primeiraCobranca(false, new Date("2026-12-31T00:30:00Z"))).toBe("2026-12-30");
   });
 });
 

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase";
-import { fimDoCiclo } from "@/lib/ciclo-assinatura";
+import { fimDoCiclo, fimMaximoDoCiclo } from "@/lib/ciclo-assinatura";
 import {
   deletePayment,
   deleteSubscription,
   updateSubscriptionValue,
+  vencimentoEntre,
 } from "@/lib/asaas/client";
 import {
   LIMPA_TROCA,
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
     const { data: sub, error: lookupError } = await supabase
       .from("subscriptions")
       .select(
-        "id, organization_id, billing_cycle, current_period_start, current_period_end, status, canceled_at, updated_at, troca_tipo, troca_plano, troca_efetiva_em",
+        "id, organization_id, billing_cycle, current_period_start, current_period_end, status, canceled_at, updated_at, asaas_payment_id, troca_tipo, troca_plano, troca_efetiva_em",
       )
       .eq("asaas_subscription_id", subId)
       .maybeSingle();
@@ -71,9 +72,12 @@ export async function POST(req: NextRequest) {
     const update: Record<string, unknown> = {};
     const dueDate = event?.payment?.dueDate;
     if (evento === "PAYMENT_CONFIRMED" || evento === "PAYMENT_RECEIVED") {
+      // O mesmo pagamento avisa duas vezes (confirmado e recebido): já creditado.
+      if (sub.asaas_payment_id && sub.asaas_payment_id === event.payment?.id)
+        return NextResponse.json({ received: true });
       const fim =
         typeof dueDate === "string"
-          ? fimDoCiclo(dueDate, sub.billing_cycle)
+          ? await fimPagoDoCiclo(dueDate, sub.billing_cycle, subId)
           : null;
       if (!fim)
         return NextResponse.json(
@@ -156,9 +160,11 @@ export async function POST(req: NextRequest) {
       evento === "PAYMENT_REFUNDED" ||
       evento === "PAYMENT_CHARGEBACK_REQUESTED"
     ) {
+      // O maior fim possível: a data aqui só impede que uma confirmação atrasada
+      // desta fatura libere o acesso de novo.
       const fim =
         typeof dueDate === "string"
-          ? fimDoCiclo(dueDate, sub.billing_cycle)
+          ? fimMaximoDoCiclo(dueDate, sub.billing_cycle)
           : null;
       if (!fim)
         return NextResponse.json(
@@ -255,6 +261,29 @@ export async function POST(req: NextRequest) {
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * Até quando vale o período que esta fatura pagou: até o vencimento seguinte.
+ * Só fatura que vence no último dia do mês deixa dúvida (quem contratou no dia 31
+ * vence em 28/02 e depois em 28 ou 31/03), e só nela o Asaas é consultado. Sem
+ * resposta, vale o fim maior: até 3 dias a mais, nunca acesso cortado de quem
+ * está em dia.
+ */
+async function fimPagoDoCiclo(
+  dueDate: string,
+  ciclo: string,
+  subId: string,
+): Promise<string | null> {
+  const menor = fimDoCiclo(dueDate, ciclo);
+  const maior = fimMaximoDoCiclo(dueDate, ciclo);
+  if (!menor || !maior || menor === maior) return menor;
+  const proximo = await Promise.resolve()
+    .then(() =>
+      vencimentoEntre(subId, menor.slice(0, 10), maior.slice(0, 10)),
+    )
+    .catch(() => null);
+  return proximo ? `${proximo}T00:00:00.000Z` : maior;
+}
 
 /** Há uma reserva do checkout, sem id do Asaas, feita há menos de 10 minutos? */
 async function contratacaoEmCurso(

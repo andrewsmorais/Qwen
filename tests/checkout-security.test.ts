@@ -558,7 +558,7 @@ describe("contrato, período de teste e autoridade do preço na rota", () => {
       const res = await checkout(request({ ...base, billing_type }));
       expect(res.status).toBe(200);
       expect(await res.json()).toMatchObject({ status: "pending", seats: 1 });
-      const hoje = new Date().toISOString().split("T")[0];
+      const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format();
       expect(m.createSubscription).toHaveBeenCalledWith(
         expect.objectContaining({ nextDueDate: hoje }),
       );

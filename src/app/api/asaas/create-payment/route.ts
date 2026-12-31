@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { LIMPA_TROCA } from "@/lib/troca-de-plano";
 import { createSupabaseAdmin } from "@/lib/supabase";
 import {
+  ErroDoAsaas,
   assinaturasDaOrganizacao,
   clienteDaOrganizacao,
   createSubscription,
@@ -18,7 +19,12 @@ import { selecionarPlano } from "@/lib/planos";
 import { origemDoCartao } from "@/lib/asaas/origem-cartao";
 import { podeRecontratar } from "@/lib/recontratar";
 import { exigirHumano, limitarPorOrigem } from "@/lib/protecao-do-checkout";
-import { primeiraCobranca, temDireitoAoTeste } from "@/lib/teste-gratis";
+import {
+  gastouOTeste,
+  outrasQueGastaramOTeste,
+  primeiraCobranca,
+  temDireitoAoTeste,
+} from "@/lib/teste-gratis";
 import { impressaoDoCartao, segredoDaImpressao } from "@/lib/impressao-do-cartao";
 import {
   MAXIMO_DE_TEXTO,
@@ -28,6 +34,44 @@ import {
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** O que a assinatura das outras empresas do documento precisa contar. */
+const OUTRAS_DO_DOCUMENTO =
+  "id, subscriptions!inner(asaas_subscription_id, asaas_payment_id, billing_type, status)";
+
+/** Tudo o que a reserva sobrescreve, para poder devolver. */
+const COLUNAS_DA_ASSINATURA =
+  "id, status, plan_id, plan_type, seats, billing_cycle, billing_type, current_period_start, current_period_end, expires_at, asaas_subscription_id, asaas_payment_id, updated_at, canceled_at, troca_plano, troca_tipo, troca_efetiva_em, troca_pagamento_id, troca_valor_cents, troca_link, troca_pedida_em, troca_aplicada_pagamento_id, limites_personalizados, recursos_desligados, extras, contracted_amount_cents, price_source, contracted_at";
+
+/** Só um link https do próprio Asaas vai para a tela. */
+function linkDoAsaas(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" &&
+      (u.hostname === "asaas.com" || u.hostname.endsWith(".asaas.com"))
+      ? u.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Esta empresa já ganhou os 7 dias no cartão? Leitura que falha lança. */
+async function jaGanhouTesteNoCartao(
+  supabase: ReturnType<typeof createSupabaseAdmin>,
+  orgId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("cartoes_que_usaram_teste")
+    .select("impressao")
+    .eq("organization_id", orgId)
+    .limit(1);
+  // Tabela ausente (CRM sem a migration 0577): vale só a regra da assinatura.
+  if (error && error.code !== "42P01" && error.code !== "PGRST205")
+    throw new Error("cartoes_que_usaram_teste ilegível");
+  return Array.isArray(data) && data.length > 0;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -250,12 +294,12 @@ export async function POST(req: NextRequest) {
       if (recontratacao) return respostaSemTeste();
       let doDocumento = supabase
         .from("organizations")
-        .select("id, subscriptions!inner(asaas_subscription_id)")
+        .select(OUTRAS_DO_DOCUMENTO)
         .eq("cnpj", cleanCpfCnpj)
         .not("subscriptions.asaas_subscription_id", "is", null);
       if (orgId) doDocumento = doDocumento.neq("id", orgId);
-      const { data: outras } = await doDocumento.limit(1);
-      if (outras?.length) return respostaSemTeste();
+      const { data: outras } = await doDocumento.limit(100);
+      if (outrasQueGastaramOTeste(outras) > 0) return respostaSemTeste();
       const segredo = segredoDaImpressao();
       if (!segredo) return null; // a conferência de verdade, abaixo, recusa
       const { data: usado } = await supabase
@@ -334,6 +378,8 @@ export async function POST(req: NextRequest) {
       id: string;
       status: string | null;
       updated_at: string | null;
+      /** A linha como estava: volta inteira se o cartão for recusado. */
+      antes: Record<string, unknown>;
     } | null = null;
     // Já teve assinatura DE VERDADE nesta empresa? Uma tentativa que falhou no
     // meio não conta: contava, e quem tentava de novo perdia os 7 dias.
@@ -402,9 +448,7 @@ export async function POST(req: NextRequest) {
 
       const { data: anterior, error: anteriorError } = await supabase
         .from("subscriptions")
-        .select(
-          "id, status, current_period_end, asaas_subscription_id, updated_at, canceled_at",
-        )
+        .select(COLUNAS_DA_ASSINATURA)
         .eq("organization_id", targetOrgId)
         .limit(1)
         .maybeSingle();
@@ -435,6 +479,7 @@ export async function POST(req: NextRequest) {
           id: anterior.id,
           status: anterior.status,
           updated_at: anterior.updated_at,
+          antes: anterior,
         };
         let noAsaas: Awaited<ReturnType<typeof assinaturasDaOrganizacao>>;
         try {
@@ -443,11 +488,15 @@ export async function POST(req: NextRequest) {
             (s) => !s.deleted && s.status === "ACTIVE",
           );
           orfas = vivas.map((s) => s.id);
+          // Pix que nunca foi pago não conta: a pessoa ainda não usou nada.
           jaTeveAssinatura =
-            anterior.status === "canceled" ||
-            Boolean(anterior.canceled_at) ||
-            Boolean(anterior.asaas_subscription_id) ||
-            noAsaas.length > vivas.length;
+            gastouOTeste(anterior) ||
+            noAsaas.some(
+              (s) =>
+                !orfas.includes(s.id) &&
+                s.id !== anterior.asaas_subscription_id,
+            ) ||
+            (await jaGanhouTesteNoCartao(supabase, targetOrgId));
           // Tentativa que se perdeu mas FOI PAGA: criar outra cobraria de novo.
           if (!anterior.asaas_subscription_id && !jaTeveAssinatura)
             for (const id of orfas) {
@@ -594,6 +643,9 @@ export async function POST(req: NextRequest) {
           user_id: newUserId,
           organization_id: newOrgId,
           role: "admin",
+          // Sem esta data o CRM trata o vínculo como convite por aceitar: não
+          // manda nenhum e-mail ao cliente nem o deixa trocar para a empresa.
+          accepted_at: new Date().toISOString(),
         });
 
       if (memError) {
@@ -832,16 +884,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Desfaz a tentativa quando é CERTO que nenhuma assinatura nasceu no Asaas:
+    // a conta criada por este pedido sai inteira; quem já tinha conta recebe a
+    // linha de volta, e pode tentar de novo na hora com outro cartão.
+    const desfazerTentativa = async () => {
+      try {
+        const nossa = () => {
+          const q = supabase.from("subscriptions");
+          return recontratar && !desfazerContaNova
+            ? q.update(recontratar.antes)
+            : q.delete();
+        };
+        await nossa()
+          .eq("organization_id", targetOrgId!)
+          .eq("id", reservationId)
+          .eq("status", "suspended")
+          .is("asaas_subscription_id", null);
+        if (desfazerContaNova) {
+          await supabase
+            .from("asaas_customers")
+            .delete()
+            .eq("organization_id", targetOrgId!);
+          if (clienteDoAsaasNovo)
+            await deleteCustomer(asaasCustomerId).catch(() => undefined);
+          await desfazerContaNova();
+        }
+      } catch {
+        // Sem desfazer, a espera de 10 minutos continua protegendo.
+      }
+    };
+
     // 5. Criação de Assinatura no Asaas. Teste de 7 dias: UM por empresa e SÓ
     // no cartão (`lib/teste-gratis.ts`). Pix, recontratação ou documento
     // que já contratou em outra organização pagam a primeira cobrança no ato.
     const { data: mesmasEmpresas, error: historicoError } = await supabase
       .from("organizations")
-      .select("id, subscriptions!inner(asaas_subscription_id)")
+      .select(OUTRAS_DO_DOCUMENTO)
       .eq("cnpj", cleanCpfCnpj)
       .neq("id", targetOrgId)
       .not("subscriptions.asaas_subscription_id", "is", null)
-      .limit(1);
+      .limit(100);
     if (historicoError)
       return NextResponse.json(
         {
@@ -852,7 +934,7 @@ export async function POST(req: NextRequest) {
       );
     const historico = {
       recontratacao: jaTeveAssinatura,
-      outrasComAssinatura: mesmasEmpresas?.length ?? 0,
+      outrasComAssinatura: outrasQueGastaramOTeste(mesmasEmpresas),
       formaDePagamento: billingType,
     };
     // Um cartão, um teste: quando o documento ainda daria os 7 dias, o cartão
@@ -894,7 +976,10 @@ export async function POST(req: NextRequest) {
     }
     const comTeste = temDireitoAoTeste({ ...historico, cartaoJaUsouTeste });
     // Só na corrida (o cartão gastou o teste em outra compra neste instante).
-    if (cartao && !comTeste && !aceitaCobrancaHoje) return respostaSemTeste();
+    if (cartao && !comTeste && !aceitaCobrancaHoje) {
+      await desfazerTentativa();
+      return respostaSemTeste();
+    }
     const nextDueDate = primeiraCobranca(comTeste, now);
 
     const subParams: Parameters<typeof createSubscription>[0] = {
@@ -923,7 +1008,37 @@ export async function POST(req: NextRequest) {
           .delete()
           .eq("impressao", impressaoReservada)
           .eq("organization_id", targetOrgId);
-      throw erro;
+      // O Asaas RESPONDEU que não: nenhuma assinatura nasceu.
+      if (erro instanceof ErroDoAsaas && erro.recusaCerta) {
+        await desfazerTentativa();
+        return cartao && erro.status === 400
+          ? NextResponse.json(
+              {
+                error:
+                  "O cartão foi recusado. Confira os dados ou use outro cartão. Nenhuma cobrança foi criada.",
+                code: "cartao_recusado",
+              },
+              { status: 402 },
+            )
+          : NextResponse.json(
+              {
+                error:
+                  "Não foi possível criar a cobrança agora. Nada foi cobrado. Tente de novo em instantes.",
+              },
+              { status: 502 },
+            );
+      }
+      // Resposta perdida (rede, erro do lado de lá): a assinatura PODE existir.
+      // A reserva fica; a próxima tentativa encontra a perdida pela empresa e a
+      // encerra, ou avisa que ela já foi paga, antes de criar outra.
+      return NextResponse.json(
+        {
+          error:
+            "Não recebemos a confirmação do pagamento. Aguarde 10 minutos e tente de novo com o mesmo e-mail e senha: antes de cobrar, conferimos se a primeira tentativa valeu.",
+          code: "sem_resposta",
+        },
+        { status: 503 },
+      );
     }
 
     // 6. Registro no Supabase (Status conforme Ajuste 2: trialing ou pending, NUNCA active)
@@ -998,6 +1113,7 @@ export async function POST(req: NextRequest) {
     // 7. Dados de pagamento para Pix
     let pixQrCode: string | null = null;
     let pixPayload: string | null = null;
+    let pixLink: string | null = null;
     let firstPaymentId = subscription.id;
 
     if (billingType === "PIX") {
@@ -1006,6 +1122,7 @@ export async function POST(req: NextRequest) {
         const firstPay = paymentsRes?.data?.[0];
         if (firstPay?.id) {
           firstPaymentId = firstPay.id;
+          pixLink = linkDoAsaas(firstPay.invoiceUrl);
           const qr = await getPixQrCode(firstPay.id);
           pixQrCode = qr.encodedImage;
           pixPayload = qr.payload;
@@ -1023,6 +1140,7 @@ export async function POST(req: NextRequest) {
       payment_id: firstPaymentId,
       pixQrCode,
       pixPayload,
+      pixLink,
       status: initialStatus,
       seats,
       value,

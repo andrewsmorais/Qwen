@@ -12,6 +12,11 @@ import {
 import { CRM_URL } from "@/lib/urls";
 import { createSupabaseClient } from "@/lib/supabase";
 import { PLANOS, selecionarPlano, type Plano, type Ciclo } from "@/lib/planos";
+import {
+  PixParaPagar,
+  pixDaResposta,
+  type PixDaCompra,
+} from "@/components/checkout/PixParaPagar";
 
 const moeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -22,6 +27,8 @@ const nomeDoCiclo: Record<Ciclo, string> = {
   quarterly: "trimestre",
   yearly: "ano",
 };
+
+const ENTRADA_DO_CRM = new URL("/login?next=%2Fonboarding", CRM_URL).href;
 
 export type PaymentMethod = "PIX" | "CREDIT_CARD" | "DEBIT_CARD";
 
@@ -78,9 +85,7 @@ export function CheckoutModal({
   });
 
   // PIX States
-  const [pixData, setPixData] = useState<{ paymentId: string | null } | null>(
-    null,
-  );
+  const [pixData, setPixData] = useState<PixDaCompra | null>(null);
 
   // Card States
   const [cardForm, setCardForm] = useState({
@@ -94,8 +99,7 @@ export function CheckoutModal({
   const handleSuccess = useCallback(() => {
     setIsSuccess(true);
     setTimeout(() => {
-      const destino = new URL("/login?next=%2Fonboarding", CRM_URL);
-      window.location.assign(destino.href);
+      window.location.assign(ENTRADA_DO_CRM);
     }, 3000);
   }, []);
 
@@ -330,6 +334,10 @@ export function CheckoutModal({
           payRes = await pedir();
         }
       }
+      // A espera do Pix consulta o pagamento com a sessão da conta, que acabou de
+      // nascer nesta compra. Sem sessão, a pessoa paga do mesmo jeito.
+      if (payRes.ok && method === "PIX" && !reqHeaders.Authorization)
+        await entrarComAConta().catch(() => false);
       setPaymentSessionToken(
         reqHeaders.Authorization?.replace(/^Bearer\s+/i, "") ?? null,
       );
@@ -345,14 +353,8 @@ export function CheckoutModal({
       setComTeste(payData.status !== "pending");
 
       if (method === "PIX") {
-        setPixData({
-          paymentId:
-            typeof payData.payment_id === "string" &&
-            payData.payment_id.startsWith("pay_")
-              ? payData.payment_id
-              : null,
-        });
-        handleSuccess(); // Pix: a fatura vence hoje; o CRM abre quando for paga
+        // Mostra o Pix e espera: a tela só avança quando o pagamento cair.
+        setPixData(pixDaResposta(payData));
       } else {
         // Cartão aprovado e agendado
         handleSuccess();
@@ -387,13 +389,15 @@ export function CheckoutModal({
             <h2 className="text-3xl font-bold text-slate-900 mb-2">
               {comTeste
                 ? "Teste grátis de 7 dias ativado!"
-                : "Plano registrado!"}
+                : pixData
+                  ? "Pagamento confirmado!"
+                  : "Plano registrado!"}
             </h2>
             <p className="text-slate-600 mb-8 text-lg">
               {comTeste
                 ? "Seu plano foi registrado. Entre no CRM com o e-mail e a senha da sua conta para configurar seu agente."
-                : method === "PIX"
-                  ? "O teste grátis é só no cartão de crédito, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."
+                : pixData
+                  ? "Seu plano está ativo. Entre no CRM com o e-mail e a senha da sua conta para configurar seu agente."
                   : "Este cartão ou este CPF/CNPJ já usou o teste grátis, então a primeira cobrança vence hoje. Assim que ela for paga, o CRM é liberado — entre com o e-mail e a senha da sua conta."}
             </p>
             {!organizationId && (
@@ -407,6 +411,12 @@ export function CheckoutModal({
               Redirecionando para o CRM...
             </div>
           </div>
+        ) : pixData ? (
+          <PixParaPagar
+            pix={pixData}
+            valor={selecao ? moeda.format(selecao.value) : null}
+            entrarNoCrm={ENTRADA_DO_CRM}
+          />
         ) : (
           <div className="p-8">
             <div className="mb-8">
