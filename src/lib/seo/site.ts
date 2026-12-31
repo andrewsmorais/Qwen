@@ -84,6 +84,14 @@ export const SITE = {
         "Termos de Uso do ChatAI Online: teste grátis de 7 dias no cartão, planos, cobrança, cancelamento, uso do WhatsApp e responsabilidades dos agentes de IA.",
     },
     {
+      caminho: "/exclusao-de-dados",
+      titulo: "Exclusão de dados",
+      tituloSeo: "Como pedir a exclusão dos seus dados",
+      tipo: "WebPage",
+      descricao:
+        "Como pedir a exclusão dos seus dados no ChatAI Online e como retirar o acesso das contas de redes sociais conectadas.",
+    },
+    {
       caminho: "/privacidade",
       titulo: "Política de Privacidade",
       tituloSeo: "Política de Privacidade (LGPD)",

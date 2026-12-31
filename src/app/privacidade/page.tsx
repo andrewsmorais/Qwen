@@ -19,7 +19,7 @@ export default function PrivacidadePage() {
         
         <header className="mb-12 border-b border-slate-200 pb-8">
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Política de Privacidade</h1>
-          <p className="text-slate-500 text-sm">Última atualização: 25 de dezembro de 2026</p>
+          <p className="text-slate-500 text-sm">Última atualização: 31 de dezembro de 2026</p>
         </header>
         
         <article className="space-y-6 text-lg leading-relaxed">
@@ -48,6 +48,14 @@ export default function PrivacidadePage() {
           </ul>
           <p>
             O ChatAI Online é destinado a pessoas maiores de 18 anos e a empresas. Não coletamos intencionalmente dados de menores de idade nem dados pessoais sensíveis para fins próprios. Como o USUÁRIO decide o que registra no CRM, cabe a ele evitar inserir dados sensíveis dos seus contatos sem base legal adequada.
+          </p>
+
+          <h3 className="text-xl font-semibold text-slate-900 mt-8 mb-4">2.1. Contas de redes sociais conectadas</h3>
+          <p>
+            Quando o USUÁRIO conecta a conta da empresa no Instagram, no Messenger (Página do Facebook), no TikTok ou no Telegram, a plataforma recebe, pelas interfaces oficiais dessas redes e com a autorização dele: a identificação da conta conectada; as mensagens trocadas com ela, incluindo fotos, áudios e arquivos; os comentários que acionam um atendimento automático; o identificador, o nome e o nome de usuário de quem escreveu ou comentou; e, no Instagram e no TikTok, se essa pessoa segue a conta.
+          </p>
+          <p>
+            Esses dados são usados somente para atender e responder essas pessoas em nome da empresa. Eles não são vendidos nem usados para publicidade. A chave de acesso à conta é guardada de forma criptografada e é apagada quando a conta é desconectada. Para apagar dados, veja <Link href="/exclusao-de-dados" className="text-indigo-600 hover:text-indigo-700 transition-colors">Exclusão de dados</Link>.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-12 mb-6">3. Finalidade do Tratamento de Dados</h2>
