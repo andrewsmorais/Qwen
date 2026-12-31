@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { Pricing } from "@/components/Pricing";
 import { Header } from "@/components/Header";
+import { CelularAnimado } from "@/components/celular/CelularAnimado";
 import { CRM_URL, linkDoWhatsapp } from "@/lib/urls";
 import { PERGUNTAS_FREQUENTES } from "@/lib/oferta";
 import { GUIAS, caminhoDoGuia } from "@/lib/seo/guias";
@@ -77,18 +78,8 @@ export default function Home() {
 
 
               {/* Right Column - Smartphone Mockup */}
-              <div className="lg:col-span-5 relative mx-auto w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[480px] z-10">
-                {/* A maior imagem da primeira tela: em WebP, no tamanho do aparelho e com prioridade. */}
-                <img
-                  src="/hero-phone-720.webp"
-                  srcSet="/hero-phone-480.webp 480w, /hero-phone-720.webp 720w, /hero-phone-896.webp 896w"
-                  sizes="(min-width: 1024px) 480px, (min-width: 640px) 340px, 300px"
-                  width={896}
-                  height={1200}
-                  fetchPriority="high"
-                  alt="Celular com o agente de IA do ChatAI Online atendendo um cliente no WhatsApp"
-                  className="w-full h-auto drop-shadow-2xl"
-                />
+              <div className="lg:col-span-5 relative mx-auto w-full max-w-[270px] sm:max-w-[292px] z-10">
+                <CelularAnimado />
               </div>
             </div>
 
