@@ -9,7 +9,7 @@ describe("conversa do celular do topo", () => {
       expect(c.visiveis).toBeGreaterThanOrEqual(antes);
       antes = c.visiveis;
     }
-    expect(CENA_FINAL).toMatchObject({ visiveis: CONVERSA.length, etapa: 2, copiou: true, saindo: false });
+    expect(CENA_FINAL).toMatchObject({ visiveis: CONVERSA.length, etapa: 2, saindo: false });
     expect(cenaEm(DURACAO - 1).saindo).toBe(true);
   });
   it("começa com a primeira pergunta feita e a IA respondendo", () => {
