@@ -63,12 +63,12 @@
 @keyframes ouvida { to { background: #4f46e5; } }
 .duracao { font-size: .78em; }
 
-.pix { display: block; margin: .5em -.3em .1em; border-radius: .75em; overflow: hidden; background: #f3f1f8; }
-.pixTopo { display: flex; align-items: center; gap: .65em; padding: .65em .7em; line-height: 1.25; }
-.pixTopo b { display: block; font-size: 1.12em; font-weight: 650; }
-.pixTopo small { font-size: .82em; color: #54656f; }
-.pixIcone { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .6em; background: #0f8a5f; color: #fff; }
-.pixBotao { display: block; padding: .62em; border-top: 1px solid #0000000f; text-align: center; font-weight: 600; color: #4f46e5; transition: background .15s; }
+.cobranca { display: block; margin: .5em -.3em .1em; border-radius: .75em; overflow: hidden; background: #f3f1f8; }
+.cobrancaTopo { display: flex; align-items: center; gap: .65em; padding: .65em .7em; line-height: 1.25; }
+.cobrancaTopo b { display: block; font-size: 1.12em; font-weight: 650; }
+.cobrancaTopo small { font-size: .82em; color: #54656f; }
+.cobrancaIcone { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .6em; background: #0f8a5f; color: #fff; }
+.link { display: block; padding: .62em; border-top: 1px solid #0000000f; color: #1a73c9; text-decoration: underline; text-underline-offset: .15em; transition: background .15s; }
 .tocado { background: #4f46e52e; }
 
 .barra { display: flex; align-items: center; gap: .6em; padding: .55em .75em .35em; color: #54656f; }
@@ -85,8 +85,8 @@
 .inicio { width: 8em; height: .3em; margin: .35em auto .5em; border-radius: .3em; background: #111b21; }
 
 /* O funil anda junto com a conversa: é o que o cliente do ChatAI Online vê do outro lado. */
-.funil { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45em; margin: 0 0 1.3em; padding: 0; list-style: none; font-size: calc(100cqw / 24); text-align: center; }
-.funil li { padding-bottom: .55em; border-bottom: .24em solid rgb(255 255 255 / .16); color: rgb(224 231 255 / .6); transition: border-color .4s, color .4s; }
+.funil { display: grid; grid-template-columns: .95fr 1.65fr .7fr; gap: .45em; margin: 0 0 1.3em; padding: 0; list-style: none; font-size: calc(100cqw / 24); text-align: center; }
+.funil li { white-space: nowrap; padding-bottom: .55em; border-bottom: .24em solid rgb(255 255 255 / .16); color: rgb(224 231 255 / .6); transition: border-color .4s, color .4s; }
 .funil .feita { border-color: #a5b4fc; color: #c7d2fe; }
 .funil .atual { border-color: #fff; color: #fff; font-weight: 600; }
 .funil .atual:last-child { border-color: #34d399; color: #6ee7b7; }

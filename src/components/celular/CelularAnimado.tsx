@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Camera, CheckCheck, ChevronLeft, Mic, Pause, Phone, Play, Plus, QrCode, Video } from "lucide-react";
+import { Camera, CheckCheck, ChevronLeft, Lock, Mic, Pause, Phone, Play, Plus,  Video } from "lucide-react";
 
 import s from "./celular.module.css";
 import { CENA_FINAL, CONVERSA, DURACAO, ETAPAS, INICIO, cenaEm, type Cena, type Mensagem } from "./roteiro";
@@ -26,20 +26,18 @@ function Balao({ m, cena }: { m: Mensagem; cena: Cena }) {
       ) : (
         <span>{m.texto}</span>
       )}
-      {m.pix && (
-        <span className={s.pix}>
-          <span className={s.pixTopo}>
-            <span className={s.pixIcone}>
-              <QrCode />
+      {m.cobranca && (
+        <span className={s.cobranca}>
+          <span className={s.cobrancaTopo}>
+            <span className={s.cobrancaIcone}>
+              <Lock />
             </span>
             <span>
-              <b>{m.pix.total}</b>
-              <small>{m.pix.itens}</small>
+              <b>{m.cobranca.total}</b>
+              <small>{m.cobranca.itens}</small>
             </span>
           </span>
-          <span className={`${s.pixBotao} ${cena.tocando ? s.tocado : ""}`}>
-            {cena.copiou ? "Código copiado" : "Copiar código Pix"}
-          </span>
+          <span className={`${s.link} ${cena.tocando ? s.tocado : ""}`}>{m.cobranca.link}</span>
         </span>
       )}
       <span className={s.hora}>
@@ -50,7 +48,7 @@ function Balao({ m, cena }: { m: Mensagem; cena: Cena }) {
   );
 }
 
-/** O celular do topo: uma venda inteira pelo WhatsApp, do "oi" ao Pix pago, com o funil andando junto. */
+/** O celular do topo: uma venda inteira pelo WhatsApp, do "oi" ao pagamento, com o funil andando junto. */
 export function CelularAnimado() {
   const [cena, setCena] = useState<Cena>(() => cenaEm(INICIO));
   const [pausado, setPausado] = useState(false);
@@ -118,7 +116,7 @@ export function CelularAnimado() {
     <div ref={raiz} className={s.raiz}>
       <div
         role="img"
-        aria-label="Celular com uma venda pelo WhatsApp: o cliente pergunta por texto e por áudio, a IA do ChatAI Online responde, envia a cobrança por Pix e confirma o pagamento."
+        aria-label="Celular com uma venda pelo WhatsApp: o cliente pergunta por texto e por áudio, a IA do ChatAI Online responde, envia o link de pagamento e confirma o pagamento."
       >
         <ol className={s.funil} aria-hidden="true">
           {ETAPAS.map((nome, i) => (
