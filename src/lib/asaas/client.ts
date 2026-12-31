@@ -18,12 +18,34 @@ function getHeaders() {
   };
 }
 
+/** O Asaas RESPONDEU com erro. Falha de rede ou resposta ilegível não é isto. */
+export class ErroDoAsaas extends Error {
+  constructor(
+    mensagem: string,
+    readonly status: number,
+  ) {
+    super(mensagem);
+    this.name = "ErroDoAsaas";
+  }
+
+  /**
+   * O pedido foi recusado, e nada foi criado? 408 e 5xx não dizem isso: o
+   * servidor pode ter feito e falhado ao responder.
+   */
+  get recusaCerta(): boolean {
+    return this.status >= 400 && this.status < 500 && this.status !== 408;
+  }
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
-  const data = await res.json();
+  const data = await res.json().catch((erro) => {
+    if (res.ok) throw erro;
+    return null; // página de erro sem JSON: o status basta
+  });
   if (!res.ok) {
     const errorMsg =
       data?.errors?.[0]?.description || data?.message || "Erro na API do Asaas";
-    throw new Error(errorMsg);
+    throw new ErroDoAsaas(errorMsg, res.status);
   }
   return data as T;
 }
@@ -262,6 +284,42 @@ export async function deleteCustomer(id: string) {
     headers: getHeaders(),
   });
   return handleResponse<{ deleted: boolean; id: string }>(res);
+}
+
+/**
+ * O vencimento seguinte que o Asaas marcou para a assinatura, entre duas datas
+ * (aaaa-mm-dd). Olha a cobrança já gerada e, sem ela, a próxima da recorrência.
+ * `null` = nenhuma cai na janela. Falha lança.
+ */
+export async function vencimentoEntre(
+  id: string,
+  de: string,
+  ate: string,
+): Promise<string | null> {
+  if (!/^sub_[A-Za-z0-9_]+$/.test(id)) throw new Error("Assinatura inválida.");
+  const ler = async (caminho: string) =>
+    handleResponse<Record<string, unknown>>(
+      await fetch(`${ASAAS_BASE_URL}${caminho}`, {
+        headers: getHeaders(),
+        signal: AbortSignal.timeout(5000),
+      }),
+    );
+  const naJanela = (v: unknown): v is string =>
+    typeof v === "string" && v >= de && v <= ate;
+  const busca = new URLSearchParams({
+    subscription: id,
+    "dueDate[ge]": de,
+    "dueDate[le]": ate,
+    limit: "10",
+  });
+  const { data } = await ler(`/v3/payments?${busca}`);
+  const datas = (Array.isArray(data) ? data : [])
+    .map((c: { dueDate?: unknown }) => c.dueDate)
+    .filter(naJanela)
+    .sort();
+  if (datas[0]) return datas[0];
+  const { nextDueDate } = await ler(`/v3/subscriptions/${id}`);
+  return naJanela(nextDueDate) ? nextDueDate : null;
 }
 
 /** Apaga uma cobrança avulsa ainda aberta (a diferença de uma troca que venceu). */

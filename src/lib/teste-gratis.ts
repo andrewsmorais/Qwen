@@ -35,6 +35,41 @@ export type HistoricoDoDocumento = {
 
 export const FORMA_COM_TESTE = "CREDIT_CARD";
 
+type AssinaturaLida = {
+  status?: string | null;
+  billing_type?: string | null;
+  asaas_payment_id?: string | null;
+  asaas_subscription_id?: string | null;
+  canceled_at?: string | null;
+};
+
+/**
+ * Esta assinatura gastou o teste (teve os 7 dias, ou algum pagamento)? Só o Pix
+ * gerado e NUNCA pago não gasta: quem desistia dele e voltava no cartão lia "o
+ * teste grátis já foi usado" sem ter usado nada. Na dúvida, gastou.
+ */
+export function gastouOTeste(a: AssinaturaLida): boolean {
+  if (a.asaas_payment_id) return true;
+  // Tentativa que caiu no meio: nunca chegou a existir no Asaas.
+  if (!a.asaas_subscription_id && !a.canceled_at && a.status !== "canceled")
+    return false;
+  return !(
+    a.billing_type === "PIX" &&
+    (a.status === "pending" || a.status === "past_due")
+  );
+}
+
+/** Quantas das outras empresas do mesmo documento gastaram o teste. */
+export function outrasQueGastaramOTeste(empresas: unknown): number {
+  if (!Array.isArray(empresas)) return 0;
+  return empresas.filter((e: { subscriptions?: unknown }) => {
+    const s = Array.isArray(e?.subscriptions)
+      ? e.subscriptions
+      : [e?.subscriptions];
+    return s.some((a) => !a || gastouOTeste(a as AssinaturaLida));
+  }).length;
+}
+
 export function temDireitoAoTeste(h: HistoricoDoDocumento): boolean {
   return (
     h.formaDePagamento === FORMA_COM_TESTE &&
@@ -46,13 +81,22 @@ export function temDireitoAoTeste(h: HistoricoDoDocumento): boolean {
 
 export const DIAS_DE_TESTE = 7;
 
-/** A data (aaaa-mm-dd) da primeira cobrança no Asaas. */
+const diaEmBrasilia = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+});
+
+/**
+ * A data (aaaa-mm-dd) da primeira cobrança no Asaas. Sem teste é HOJE no Brasil:
+ * em UTC, das 21h à meia-noite "hoje" virava amanhã, e quem aceitou pagar na hora
+ * esperava até o dia seguinte. Com teste, segue o dia UTC, o mesmo do fim do
+ * período gravado na assinatura.
+ */
 export function primeiraCobranca(
   comTeste: boolean,
   agora = new Date(),
 ): string {
-  const dias = comTeste ? DIAS_DE_TESTE : 0;
-  return new Date(agora.getTime() + dias * 24 * 60 * 60 * 1000)
+  if (!comTeste) return diaEmBrasilia.format(agora);
+  return new Date(agora.getTime() + DIAS_DE_TESTE * 24 * 60 * 60 * 1000)
     .toISOString()
     .split("T")[0]!;
 }

@@ -28,13 +28,17 @@ const m = vi.hoisted(() => ({
   tokenize: vi.fn(),
   payments: vi.fn(),
   pix: vi.fn(),
+  vencimentoEntre: vi.fn(),
   /** Outras organizações com o mesmo documento que já contrataram. */
-  outrasEmpresas: [] as { id: string }[],
+  outrasEmpresas: [] as { id: string; subscriptions?: unknown }[],
   /** Impressões de cartão que já receberam o teste (`cartoes_que_usaram_teste`). */
   cartoes: new Set<string>(),
   cartoesErro: null as string | null,
 }));
-vi.mock("@/lib/asaas/client", () => ({
+vi.mock("@/lib/asaas/client", async (original) => ({
+  ErroDoAsaas: (await original<typeof import("../src/lib/asaas/client")>())
+    .ErroDoAsaas,
+  vencimentoEntre: m.vencimentoEntre,
   createSubscription: m.criar,
   clienteDaOrganizacao: m.customer,
   tokenizeCreditCard: m.tokenize,
@@ -95,6 +99,13 @@ vi.mock("@/lib/supabase", () => ({
           if (table === "cartoes_que_usaram_teste")
             for (const [key, expected] of filters)
               if (key === "impressao") m.cartoes.delete(String(expected));
+          if (
+            table === "subscriptions" &&
+            filters.every(([key, expected]) => m.subscription?.[key] === expected)
+          ) {
+            m.reservedIds.delete(String(m.subscription?.id));
+            m.subscription = null;
+          }
           return finish(null);
         }
         if (operation === "upsert") {
@@ -184,6 +195,7 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import { CARTAO_FICTICIO } from "./cartao-ficticio";
+import { ErroDoAsaas } from "../src/lib/asaas/client";
 import { POST as checkout } from "../src/app/api/asaas/create-payment/route";
 import { POST as webhook } from "../src/app/api/asaas/webhook/route";
 
@@ -206,6 +218,9 @@ const cartao = {
   card: CARTAO_FICTICIO,
 };
 const secret = "segredo-exclusivo-de-teste-sem-valor-real";
+/** Hoje no Brasil, o dia da cobrança sem teste. */
+const hojeNoBrasil = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format();
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -273,7 +288,7 @@ describe("um teste grátis por empresa (11/11/2026)", () => {
     m.outrasEmpresas = [{ id: "outra-org" }];
     const res = await checkout(request(body));
     expect(res.status).toBe(200);
-    const hoje = new Date().toISOString().split("T")[0];
+    const hoje = hojeNoBrasil();
     expect(m.criar).toHaveBeenCalledWith(expect.objectContaining({ nextDueDate: hoje }));
     expect(m.updates[0]).toMatchObject({ status: "pending" });
     expect(await res.json()).toMatchObject({ status: "pending" });
@@ -290,7 +305,7 @@ describe("um teste grátis por empresa (11/11/2026)", () => {
   it("documento novo no Pix: sem teste, cobrança hoje e status pending", async () => {
     const res = await checkout(request(body));
     expect(res.status).toBe(200);
-    const hoje = new Date().toISOString().split("T")[0];
+    const hoje = hojeNoBrasil();
     expect(m.criar).toHaveBeenCalledWith(expect.objectContaining({ nextDueDate: hoje }));
     expect(m.updates[0]).toMatchObject({ status: "pending" });
   });
@@ -433,7 +448,7 @@ describe("checkout sem nenhuma chamada financeira real", () => {
 describe("um cartão, um teste grátis (03/12/2026)", () => {
   const em7 = () =>
     new Date(Date.now() + 7 * 86_400_000).toISOString().split("T")[0];
-  const hoje = () => new Date().toISOString().split("T")[0];
+  const hoje = hojeNoBrasil;
 
   it("o primeiro uso do cartão ganha os 7 dias e guarda só a impressão", async () => {
     expect((await checkout(request(cartao))).status).toBe(200);
@@ -475,7 +490,7 @@ describe("um cartão, um teste grátis (03/12/2026)", () => {
 
   it("se a assinatura não nasce no Asaas, o cartão não gasta o teste", async () => {
     m.criar.mockRejectedValueOnce(new Error("asaas fora"));
-    expect((await checkout(request(cartao))).status).toBe(500);
+    expect((await checkout(request(cartao))).status).toBe(503);
     expect(m.cartoes.size).toBe(0);
   });
 
@@ -928,5 +943,194 @@ describe("segunda auditoria do checkout (24/12/2026)", () => {
     m.subscription.canceled_at = "2026-12-24T01:00:00Z";
     expect((await aviso("PAYMENT_REFUNDED", "sub_teste")).status).toBe(200);
     expect(m.deleteSubscription).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("auditoria run-11 (30/12/2026)", () => {
+  const contaNova = (dados: Record<string, unknown>) => {
+    const { organization_id: _org, ...resto } = dados;
+    void _org;
+    m.createUser.mockResolvedValue({
+      data: { user: { id: "usuario-novo" } },
+      error: null,
+    });
+    return request({ ...resto, password: "senha-forte-123" }, {});
+  };
+  const cancelada = {
+    id: "linha",
+    organization_id: ORG,
+    status: "canceled",
+    plan_type: "essencial",
+    asaas_subscription_id: "sub_antiga",
+    asaas_payment_id: "pay_antigo",
+    current_period_end: "2026-01-01T00:00:00.000Z",
+    canceled_at: "2025-12-20T00:00:00.000Z",
+    updated_at: "2025-12-20T00:00:00.000Z",
+    extras: ["ligacoes"],
+  };
+
+  it("PG-1: o dono da conta nasce com o vínculo aceito (senão nenhum e-mail sai)", async () => {
+    expect((await checkout(contaNova(cartao))).status).toBe(200);
+    const vinculo = m.inserts.find((i) => i.table === "user_organizations");
+    expect(Date.parse(String(vinculo?.value.accepted_at))).not.toBeNaN();
+  });
+
+  it("PG-3: cartão recusado ao criar a assinatura desfaz a conta nova e diz o motivo", async () => {
+    m.criar.mockRejectedValueOnce(new ErroDoAsaas("não autorizada", 400));
+    const res = await checkout(contaNova(cartao));
+    expect(res.status).toBe(402);
+    expect((await res.json()).error).toContain("O cartão foi recusado");
+    expect(m.subscription).toBeNull();
+    expect(m.deleteUser).toHaveBeenCalledWith("usuario-novo");
+    expect(m.deleteCustomer).toHaveBeenCalledWith("cus_teste");
+    expect(m.cartoes.size).toBe(0);
+  });
+
+  it("PG-3: quem já tinha conta recebe a linha de volta e tenta outro cartão na hora", async () => {
+    m.subscription = structuredClone(cancelada);
+    const pedido = () => request({ ...cartao, aceita_cobranca_hoje: true });
+    m.criar.mockRejectedValueOnce(new ErroDoAsaas("não autorizada", 400));
+    expect((await checkout(pedido())).status).toBe(402);
+    expect(m.subscription).toMatchObject(cancelada);
+    // Tudo o que a reserva sobrescreve foi lido antes, para poder voltar.
+    const lidas = String(
+      m.chamadas.find((c) => c[0] === "subscriptions" && c[1] === "select")?.[2],
+    ).split(", ");
+    for (const campo of Object.keys(m.updates[0]!))
+      if (campo !== "organization_id") expect(lidas).toContain(campo);
+    expect(m.deleteUser).not.toHaveBeenCalled();
+    expect((await checkout(pedido())).status).toBe(200);
+  });
+
+  it.each([
+    ["rede caiu", new Error("fetch failed")],
+    ["erro do lado do Asaas", new ErroDoAsaas("erro", 502)],
+  ])("PG-3: resposta perdida (%s) não desfaz nada nem deixa cobrar de novo", async (_n, erro) => {
+    m.criar.mockRejectedValueOnce(erro);
+    const res = await checkout(contaNova(cartao));
+    expect(res.status).toBe(503);
+    expect(m.deleteUser).not.toHaveBeenCalled();
+    expect(m.subscription).toMatchObject({
+      status: "suspended",
+      asaas_subscription_id: null,
+    });
+    m.criar.mockClear();
+    const org = String(m.subscription!.organization_id);
+    const outra = await checkout(request({ ...cartao, organization_id: org }));
+    expect(outra.status).toBe(409);
+    expect(await outra.json()).toMatchObject({ code: "tentativa_em_andamento" });
+    expect(m.criar).not.toHaveBeenCalled();
+  });
+
+  it("PG-4: a resposta do Pix leva o código e só um link do próprio Asaas", async () => {
+    m.pix.mockResolvedValue({ encodedImage: "x", payload: "000201pix" });
+    m.payments.mockResolvedValue({
+      data: [{ id: "pay_1", status: "PENDING", invoiceUrl: "https://www.asaas.com/i/1" }],
+    });
+    expect(await (await checkout(request(body))).json()).toMatchObject({
+      payment_id: "pay_1",
+      pixPayload: "000201pix",
+      pixLink: "https://www.asaas.com/i/1",
+    });
+    m.subscription = null;
+    m.reservedIds.clear();
+    m.payments.mockResolvedValue({
+      data: [{ id: "pay_1", status: "PENDING", invoiceUrl: "https://asaas.com.evil.example/i" }],
+    });
+    expect((await (await checkout(request(body))).json()).pixLink).toBeNull();
+  });
+
+  describe("PG-5: vencimento no último dia do mês", () => {
+    const pagar = (dueDate: string, id = "pay_fev") =>
+      webhook(
+        request(
+          {
+            event: "PAYMENT_CONFIRMED",
+            payment: { id, subscription: "sub_teste", dueDate },
+          },
+          { "asaas-access-token": secret },
+        ),
+      );
+    beforeEach(() => {
+      m.subscription = {
+        id: "assinatura",
+        organization_id: ORG,
+        asaas_subscription_id: "sub_teste",
+        billing_cycle: "monthly",
+        status: "active",
+        canceled_at: null,
+        current_period_start: "2027-01-31T00:00:00.000Z",
+        current_period_end: "2027-02-28T00:00:00.000Z",
+        updated_at: "u",
+      };
+    });
+    it.each(["2027-03-28", "2027-03-31"])("vale o vencimento que o Asaas marcou (%s)", async (d) => {
+      m.vencimentoEntre.mockResolvedValue(d);
+      expect((await pagar("2027-02-28")).status).toBe(200);
+      expect(m.vencimentoEntre).toHaveBeenCalledWith("sub_teste", "2027-03-28", "2027-03-31");
+      expect(m.subscription!.current_period_end).toBe(`${d}T00:00:00.000Z`);
+    });
+    it("sem resposta do Asaas, quem está em dia não perde o acesso", async () => {
+      m.vencimentoEntre.mockRejectedValue(new Error("fora"));
+      expect((await pagar("2027-02-28")).status).toBe(200);
+      expect(m.subscription!.current_period_end).toBe("2027-03-31T00:00:00.000Z");
+    });
+    it("o segundo aviso do mesmo pagamento não muda a data", async () => {
+      m.vencimentoEntre.mockResolvedValue("2027-03-28");
+      await pagar("2027-02-28");
+      m.vencimentoEntre.mockRejectedValue(new Error("fora"));
+      expect((await pagar("2027-02-28")).status).toBe(200);
+      expect(m.subscription!.current_period_end).toBe("2027-03-28T00:00:00.000Z");
+    });
+    it("estorno antes da confirmação continua valendo com o Asaas fora", async () => {
+      const estorno = {
+        event: "PAYMENT_REFUNDED",
+        payment: { id: "pay_fev", subscription: "sub_teste", dueDate: "2027-02-28" },
+      };
+      await webhook(request(estorno, { "asaas-access-token": secret }));
+      m.vencimentoEntre.mockRejectedValue(new Error("fora"));
+      await pagar("2027-02-28");
+      expect(m.subscription!.status).toBe("suspended");
+    });
+    it("controle: dia comum não consulta o Asaas", async () => {
+      m.subscription!.current_period_end = "2027-02-10T00:00:00.000Z";
+      await pagar("2027-02-10");
+      expect(m.vencimentoEntre).not.toHaveBeenCalled();
+      expect(m.subscription!.current_period_end).toBe("2027-03-10T00:00:00.000Z");
+    });
+  });
+
+  describe("PG-7: Pix nunca pago não gasta o teste", () => {
+    const pix = {
+      ...cancelada,
+      status: "pending",
+      billing_type: "PIX",
+      asaas_subscription_id: "sub_pix",
+      asaas_payment_id: null as string | null,
+    };
+    it("desistiu do Pix e voltou no cartão: ganha os 7 dias", async () => {
+      m.subscription = structuredClone(pix);
+      m.noAsaas.mockResolvedValue([{ id: "sub_pix", status: "INACTIVE", deleted: true }]);
+      const res = await checkout(request(cartao));
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ status: "trialing" });
+    });
+    it.each([
+      ["Pix que foi pago", { asaas_payment_id: "pay_1" }, []],
+      ["teste no cartão que atrasou", { billing_type: "CREDIT_CARD", status: "past_due" }, []],
+      ["outra assinatura antes desta", {}, [{ id: "sub_velha", deleted: true }]],
+    ])("controle: %s segue sem teste", async (_n, muda, noAsaas) => {
+      m.subscription = { ...structuredClone(pix), ...muda };
+      m.noAsaas.mockResolvedValue(noAsaas);
+      const res = await checkout(request(cartao));
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ code: "sem_teste" });
+    });
+    it("outra empresa do mesmo documento com Pix nunca pago também não gasta", async () => {
+      m.outrasEmpresas = [
+        { id: "outra", subscriptions: { asaas_subscription_id: "sub_o", asaas_payment_id: null, billing_type: "PIX", status: "pending" } },
+      ];
+      expect((await checkout(request(cartao))).status).toBe(200);
+    });
   });
 });

@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PLANOS, type Plano, type Ciclo } from "../src/lib/planos";
 import { CheckoutModal } from "../src/components/checkout/CheckoutModal";
+import { PixParaPagar, pixDaResposta } from "../src/components/checkout/PixParaPagar";
 import { Pricing } from "../src/components/Pricing";
 
 vi.mock("@/lib/supabase", () => ({
@@ -66,5 +67,30 @@ describe("o valor informado é o do plano e do ciclo (preço por plano)", () => 
     expect(html).not.toContain("Falar com especialista");
     expect(html).not.toContain('href="/contato"');
     expect(html).not.toContain("atendente/mês");
+  });
+});
+
+describe("Pix: a janela mostra o que pagar (auditoria run-11, PG-4)", () => {
+  const tela = (dados: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(PixParaPagar, {
+      pix: pixDaResposta(dados), valor: "R$ 89,90", entrarNoCrm: "https://crm.example/login",
+    }));
+  it("QR code, copia e cola, aviso do e-mail e a saída para o CRM", () => {
+    const html = tela({ payment_id: "pay_1", pixPayload: "000201pix", pixLink: null });
+    expect(html).toContain("<svg");
+    expect(html).toMatch(/<textarea[^>]*>000201pix<\/textarea>/);
+    expect(html).toContain("Copiar código do Pix");
+    expect(html).toContain("também vai para o seu e-mail");
+    expect(html).toContain('href="https://crm.example/login"');
+  });
+  it("sem o código, leva à fatura; sem nada, manda ao CRM e não repete a compra", () => {
+    expect(tela({ pixLink: "https://www.asaas.com/i/1" })).toContain('href="https://www.asaas.com/i/1"');
+    const nada = tela({});
+    expect(nada).toContain("Não faça a compra de novo");
+    expect(nada).not.toContain("Esperando o pagamento");
+  });
+  it("só consulta cobrança de verdade", () => {
+    expect(pixDaResposta({ payment_id: "sub_1" }).paymentId).toBeNull();
+    expect(pixDaResposta({ payment_id: "pay_1" }).paymentId).toBe("pay_1");
   });
 });
