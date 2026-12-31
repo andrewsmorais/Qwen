@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { Pricing } from "@/components/Pricing";
 import { Header } from "@/components/Header";
+import { DepoisDoTopo } from "@/components/DepoisDoTopo";
 import { CelularAnimado } from "@/components/celular/CelularAnimado";
 import { CRM_URL, linkDoWhatsapp } from "@/lib/urls";
 import { PERGUNTAS_FREQUENTES } from "@/lib/oferta";
@@ -41,7 +42,7 @@ export default function Home() {
 
       <main>
         {/* HERO SECTION */}
-        <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#1e1b4b]">
+        <section id="topo" className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#1e1b4b]">
           {/* Background Gradients */}
           <div className="absolute top-0 left-0 w-[800px] h-[600px] bg-indigo-500/20 rounded-full blur-[150px] -z-10 pointer-events-none" />
           <div className="absolute top-1/4 right-0 w-[600px] h-[600px] bg-purple-500/15 rounded-full blur-[150px] -z-10 pointer-events-none" />
@@ -662,6 +663,7 @@ export default function Home() {
       </footer>
 
       {/* Floating WhatsApp Button */}
+      <DepoisDoTopo>
       <a 
          href={linkDoWhatsapp("Olá! Vi o site do ChatAI Online e quero saber mais!")}
          aria-label="Precisa de ajuda? Fale com a gente! Abrir o WhatsApp" 
@@ -679,6 +681,7 @@ export default function Home() {
             2
          </span>
       </a>
+      </DepoisDoTopo>
       
       {[jsonLdProduto(), jsonLdPaginaInicial(), jsonLdPerguntas()].map((dado, i) => (
         <script
